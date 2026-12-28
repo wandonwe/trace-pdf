@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+output/
+*.tgz
+*.log
+.DS_Store
+scripts/**/.build/
+papers/

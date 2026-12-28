@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The tag is the version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run check
+      - run: npm test
+      - run: npm run pack:release
+      - run: sha256sum trace-pdf-*.tgz | tee SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" trace-pdf-*.tgz SHA256SUMS --title "$GITHUB_REF_NAME" --notes-file <(node scripts/release-notes.mjs)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}

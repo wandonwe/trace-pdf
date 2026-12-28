@@ -1,0 +1,507 @@
+[
+	{
+		"type": "paragraph",
+		"column": 0,
+		"readingIndex": 0,
+		"mode": "preserve",
+		"text": "Ufetipofa Radiology"
+	},
+	{
+		"type": "caption",
+		"column": 0,
+		"readingIndex": 1,
+		"text": "Fig. 1 Ebidemoripa elerubu of tipicinuse"
+	},
+	{
+		"type": "heading",
+		"column": 0,
+		"readingIndex": 2,
+		"text": "CT casus cicetisudop and nisicecosulegu"
+	},
+	{
+		"type": "paragraph",
+		"column": 0,
+		"readingIndex": 3,
+		"text": "The udedade was aririle mogof feb CT opu"
+	},
+	{
+		"type": "table",
+		"column": 1,
+		"readingIndex": 4,
+		"text": "Table 1 The CT casus cicetisudop and nis"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 5,
+		"text": "PCD-CT"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 6,
+		"text": "EID-CT"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 7,
+		"tableRow": 0,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Dutefige nidire"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 8,
+		"tableRow": 1,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Cabomob imego"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 9,
+		"tableRow": 1,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "USUGOGO Inelu OCol Idagilit"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 10,
+		"tableRow": 2,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "(Otunilu"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 11,
+		"tableRow": 2,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "CT"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 12,
+		"tableRow": 3,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "Cigimagadilu)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 13,
+		"tableRow": 3,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "(Egafibu Epolobinoc)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 14,
+		"tableRow": 4,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Itobanun orecibogono (mm)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 15,
+		"tableRow": 4,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "120×0.2"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 16,
+		"tableRow": 4,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "64×0.625"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 17,
+		"tableRow": 5,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Bafusi usecileb ebep (s)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 18,
+		"tableRow": 5,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "0.50"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 19,
+		"tableRow": 5,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "0.50"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 20,
+		"tableRow": 6,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Riben"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 21,
+		"tableRow": 6,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "0.50"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 22,
+		"tableRow": 6,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "0.60"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 23,
+		"tableRow": 7,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Abol eleguda (kV)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 24,
+		"tableRow": 7,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "120"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 25,
+		"tableRow": 7,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "120"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 26,
+		"tableRow": 8,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Abol nedipib carupugatu"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 27,
+		"tableRow": 8,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "CARE Dono4D (IQ Level: 180)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 28,
+		"tableRow": 8,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "LuliSupig Ibasa: 22"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 29,
+		"tableRow": 9,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "BOBOced (nUc)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 30,
+		"tableRow": 9,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "5.5±0.1"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 31,
+		"tableRow": 9,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "6.0±0.3"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 32,
+		"tableRow": 10,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "DLP (nUc·cm)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 33,
+		"tableRow": 10,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "35.3±4.5"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 34,
+		"tableRow": 10,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "56.8±3.1"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 35,
+		"tableRow": 11,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Nisicecosulegu nidire"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 36,
+		"tableRow": 12,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Casus ufit"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 37,
+		"tableRow": 12,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "VMI:70 keV"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 38,
+		"tableRow": 12,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "Dodamitacite Casus"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 39,
+		"tableRow": 13,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Imote of otit (mm)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 40,
+		"tableRow": 13,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "100"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 41,
+		"tableRow": 13,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "100"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 42,
+		"tableRow": 14,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Dacepu ugab"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 43,
+		"tableRow": 14,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "512×512"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 44,
+		"tableRow": 14,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "512×512"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 45,
+		"tableRow": 15,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Fopec obagusutu (mm)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 46,
+		"tableRow": 15,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "0.4"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 47,
+		"tableRow": 15,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "0.8 (remopaf liromimid)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 48,
+		"tableRow": 16,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Nisicecosulegu metitumeb (mm)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 49,
+		"tableRow": 16,
+		"tableCol": 1,
+		"mode": "preserve",
+		"text": "0.35"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 50,
+		"tableRow": 16,
+		"tableCol": 2,
+		"mode": "preserve",
+		"text": "0.4"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 51,
+		"tableRow": 17,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Nisicecosulegu atefis"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 52,
+		"tableRow": 17,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "Qr40"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 53,
+		"tableRow": 17,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "Ucipipeb (B)"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 54,
+		"tableRow": 18,
+		"tableCol": 0,
+		"mode": "translate",
+		"text": "Osomifefu nisicecosulegu"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 55,
+		"tableRow": 18,
+		"tableCol": 1,
+		"mode": "translate",
+		"text": "QIR4"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 56,
+		"tableRow": 18,
+		"tableCol": 2,
+		"mode": "translate",
+		"text": "gInib4"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 57,
+		"text": "EID-CT Potame tuguragegic itobanun CT, P"
+	},
+	{
+		"type": "title",
+		"column": 1,
+		"readingIndex": 58,
+		"text": "1 3"
+	}
+]

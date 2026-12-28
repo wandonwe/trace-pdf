@@ -1,0 +1,42 @@
+{
+	"name": "trace-pdf",
+	"version": "1.0.0",
+	"description": "Reads the structure of a PDF page, translates it and sets the translation back into the original layout.",
+	"license": "Apache-2.0",
+	"private": true,
+	"type": "module",
+	"sideEffects": ["./tests/support/host.ts"],
+	"files": ["dist", "src", "LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md"],
+	"exports": {
+		"./typeset/page.css": "./dist/typeset/page.css",
+		"./*": { "types": "./dist/*.d.ts", "default": "./dist/*.js" }
+	},
+	"scripts": {
+		"typecheck": "tsc -p . --noEmit",
+		"typecheck:tests": "tsc -p tsconfig.tests.json",
+		"build": "node scripts/build.mjs",
+		"test": "npm run typecheck:tests && node scripts/test.mjs",
+		"test:papers": "node scripts/test.mjs --papers",
+		"check": "node scripts/check-boundaries.mjs && node scripts/check-licenses.mjs",
+		"corpus": "node scripts/corpus/corpus.mjs",
+		"eval": "node scripts/eval/eval.mjs",
+		"bench": "node scripts/bench.mjs",
+		"gate": "node scripts/browser-gate.mjs",
+		"pack:release": "npm run build && npm pack",
+		"format": "dprint fmt",
+		"format:check": "dprint check"
+	},
+	"dependencies": {
+		"@pdf-lib/fontkit": "^1.1.1",
+		"pdf-lib": "^1.17.1"
+	},
+	"devDependencies": {
+		"@dprint/typescript": "0.101.0",
+		"@types/node": "^22.20.1",
+		"dprint": "0.50.2",
+		"esbuild": "^0.28.2",
+		"pdfjs-dist": "^4.10.38",
+		"typescript": "^5.6.0"
+	},
+	"engines": { "node": ">=20" }
+}
