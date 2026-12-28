@@ -50,7 +50,7 @@ Changed afterwards, against real pages, by the side that wired the modules in:
 
 - `lineCues`: a type size up to a fifth larger is judged too (a 10.5 pt heading over 9 pt text); a comma with a footnote mark
   continues a list; without a full stop before a small letter, or after a semicolon, a line never ends a paragraph.
-- `growth`: steps of 0.1 em and at least 1.25 px instead of half a line.
+- `growth`: a first step of 0.1 em and at least 1.25 px, then half a pixel (0.05 em) at a time, instead of half a line.
 - `fidelity`: sentences in Title Case; names followed by a title are not a list of names.
 
 The choice of the column edge around a line and the test for centred lines (`structure/spanBlockBuilder.ts`,

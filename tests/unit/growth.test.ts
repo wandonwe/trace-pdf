@@ -46,9 +46,18 @@ describe('roomBelow', () => {
 });
 
 describe('growthSteps', () => {
-	it('rises by a tenth of the type size and ends exactly at the full height', () => {
-		assert.deepEqual(growthSteps(40, 6, 20), [42, 44, 46]);
+	it('starts with a tenth of the type size and ends exactly at the full height', () => {
+		assert.deepEqual(growthSteps(40, 6, 20), [42, 43, 44, 45, 46]);
 		assert.deepEqual(growthSteps(40, 1.5, 10), [41.5]);
+		assert.deepEqual(growthSteps(40, 1.3, 10), [41.3]);
+	});
+	// WebKit, 7 px type: blocks lacking 0.3 to 1 px fitted only at a height that already met the ink below.
+	it('misses no height by more than half a pixel in small type, or by an eighth of what a block needs', () => {
+		const grown = growthSteps(16, 31.5, 7).map(h => h - 16);
+		assert.equal(grown[0], 1.25);
+		for (let i = 1; i < grown.length; i++) {
+			assert.ok(grown[i]! - grown[i - 1]! <= Math.max(0.5, grown[i - 1]! / 8) + 0.26, `${grown[i - 1]} to ${grown[i]}`);
+		}
 	});
 	it('gives few, strictly rising steps for any room', () => {
 		for (const room of [1.5, 3.3, 45, 200, 1e6]) {

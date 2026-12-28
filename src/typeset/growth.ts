@@ -33,6 +33,14 @@ const STEP_EM = 0.1;
  * row that matters. Less is neither tried nor taken for room.
  */
 const MIN_STEP_PX = 1.25;
+/**
+ * The strip starts at the block's own edge, so only the first one can be that thin: after it, half a pixel at a time.
+ * A block that lacks 0.3 to 1 px, with ink close below, fits between two larger steps or not at all.
+ */
+const FINE_STEP_PX = 0.5;
+const FINE_STEP_EM = 0.05;
+/** A block that needs much may get a little more than it needs: up to an eighth. */
+const STEP_SHARE = 0.125;
 const MAX_STEPS = 32;
 
 function isBox(box: Box): boolean {
@@ -65,6 +73,11 @@ export function roomBelow(box: Box, obstacles: readonly Box[], page: { width: nu
 export function growthSteps(height: number, room: number, fontPx: number): number[] {
 	const full = height + room;
 	if (!(height >= 0) || !(room >= MIN_STEP_PX) || !(fontPx > 0) || !Number.isFinite(full) || full === height) return [];
-	const count = Math.min(MAX_STEPS, Math.floor(room / Math.max(MIN_STEP_PX, fontPx * STEP_EM)));
-	return Array.from({ length: Math.max(1, count) }, (_, i) => (i + 1 >= count ? full : height + (room * (i + 1)) / count));
+	const steps: number[] = [], fine = Math.max(FINE_STEP_PX, fontPx * FINE_STEP_EM);
+	// What is left at the end goes into the last step: a sliver more is no height of its own.
+	for (let grown = Math.max(MIN_STEP_PX, fontPx * STEP_EM); grown < room - fine / 2 && steps.length < MAX_STEPS - 1;) {
+		steps.push(height + grown);
+		grown += Math.max(fine, grown * STEP_SHARE);
+	}
+	return [...steps, full];
 }
