@@ -13,6 +13,7 @@ import type { SourceBlock } from '../types/models.js';
 import type { FurnitureLine } from './documentStyle.js';
 import { isJournalStamp } from './metaFilter.js';
 import { assignPageRegions, finalizePageRegions } from './pageRegions.js';
+import { labelFloatNotes } from './floatNotes.js';
 import { orderByFlow } from './pageFlow.js';
 import { orderBlocksForReading } from './readingOrder.js';
 import { formulaBlock, numberedEquations } from './displayFormula.js';
@@ -125,7 +126,7 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 		droppedChars: droppedChars(page.items, drops)
 	});
 	const mode = context.refine ?? 'off';
-	if (mode === 'off') return { ...built, blocks: orderByFlow(built.blocks), confidence, drops };
+	if (mode === 'off') return { ...built, blocks: labelFloatNotes(orderByFlow(built.blocks), context.bodyFontSize), confidence, drops };
 	const refined = runRefiners(
 		{
 			pageIndex: context.pageIndex,
@@ -153,7 +154,7 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 	// region keep it; only the new ones are assigned, by the same rule.
 	const changed = refined.blocks !== built.blocks && refined.blocks.some(b => !b.sourceRegion);
 	const blocks = changed ? assignPageRegions(refined.blocks, page.pageHeight) : refined.blocks;
-	return { ...built, blocks: orderByFlow(blocks), confidence, drops, refine: refined.diagnostics };
+	return { ...built, blocks: labelFloatNotes(orderByFlow(blocks), context.bodyFontSize), confidence, drops, refine: refined.diagnostics };
 }
 
 interface Layout {

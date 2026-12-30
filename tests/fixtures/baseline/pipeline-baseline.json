@@ -1,6 +1,6 @@
 {
 	"aquino2023-p1": {
-		"blocks": 12,
+		"blocks": 11,
 		"translatable": 9,
 		"tableCells": 0,
 		"modules": 1,
@@ -8,7 +8,7 @@
 		"fastChunks": 1,
 		"slowChunks": 0,
 		"maxBlocksPerChunk": 9,
-		"payloadChars": 5102,
+		"payloadChars": 5201,
 		"dupBlocks": 0
 	},
 	"aquino2023-p2": {
@@ -468,15 +468,15 @@
 		"dupBlocks": 0
 	},
 	"wu2026-p6": {
-		"blocks": 112,
-		"translatable": 46,
+		"blocks": 111,
+		"translatable": 45,
 		"tableCells": 94,
-		"modules": 11,
+		"modules": 10,
 		"chunks": 2,
 		"fastChunks": 2,
 		"slowChunks": 0,
 		"maxBlocksPerChunk": 19,
-		"payloadChars": 2678,
+		"payloadChars": 2680,
 		"dupBlocks": 13
 	}
 }

@@ -87,7 +87,7 @@ import {
 	type Rect
 } from './paragraphHeuristics.js';
 import { runningText, standsAlone, tableWithoutText } from './runningText.js';
-import { FIGURE_OR_TABLE, TABLE_LABEL } from './captionLabel.js';
+import { FIGURE_OR_TABLE, isMention, TABLE_LABEL } from './captionLabel.js';
 import { flowOrder, type FlowUnit, linePieces, wordsOf } from './pageFlow.js';
 import { columnMeasure, endsOnPurpose, isItemList, isLeaderLine, type LineBox } from './lineCues.js';
 
@@ -1205,7 +1205,7 @@ export function closeSpacedLabel(text: string): string {
 function classify(text: string, fontSize: number, bodySize: number, lineCount: number, lines: string[] = [], isTableLine = false, allBold = false): BlockType {
 	const label = closeSpacedLabel(text);
 	if (lineCount === 1 && !isTableLine && isSectionNameLine(text)) return 'heading';
-	if (FIGURE_OR_TABLE.test(label)) {
+	if (FIGURE_OR_TABLE.test(label) && !isMention(label)) {
 		return TABLE_LABEL.test(label) ? 'table' : 'caption';
 	}
 	const ratio = bodySize > 0 ? fontSize / bodySize : 1;
@@ -2080,6 +2080,25 @@ export function buildBlocksFromSpans(items: SpanItem[], options: SpanBuildOption
 		columnBands.length
 	);
 	const stampColumn = (rect: Rect, isTableLine: boolean): number => bandedStamp && !isTableLine ? bandedStamp(rect) : columnOf(rect, columnBands, pageWidth);
+	/**
+	 * Text runs into the margin on a full page: its last two lines, begun as a paragraph of their own, were taken for a
+	 * running foot and stayed in English (3358 p3, 2721 p2). A foot stands apart from the text or is set in another
+	 * size. This one follows a line of its own size and column at the distance of a line.
+	 */
+	const goesWithText = (group: SpanLine[]): boolean => {
+		if (group.some(l => furnitureSet.has(l)) || !group.some(l => /\p{Ll}{3,}\s\p{Ll}/u.test(lineText(l)))) return false;
+		const words = group.reduce((n, l) => n + (lineText(l).match(/(?:^|\s)\p{Ll}{2,}/gu) ?? []).length, 0);
+		if (group.length > 1 && words >= 8 && Math.abs(group[0]!.fontSize - bodySize) <= bodySize * 0.05) return true;
+		const own = new Set(group);
+		return group.some(l =>
+			lines.some(o => {
+				if (own.has(o) || furnitureSet.has(o) || Math.abs(o.fontSize - l.fontSize) > l.fontSize * 0.05) return false;
+				const gap = Math.max(o.rect[1] - l.rect[3], l.rect[1] - o.rect[3]);
+				return gap > -l.fontSize * 0.4 && gap < l.fontSize * 0.7 && o.rect[2] - o.rect[0] >= l.fontSize * 12
+					&& Math.abs(o.rect[0] - l.rect[0]) <= l.fontSize * 2;
+			})
+		);
+	};
 	const blocks: SourceBlock[] = [];
 	let order = 0;
 	for (const p of [...merged, ...tableParas]) {
@@ -2126,8 +2145,9 @@ export function buildBlocksFromSpans(items: SpanItem[], options: SpanBuildOption
 			// 2.12.13:保留为 preserve('running-head') 而不是丢弃 —— 墨迹几何进遮挡物,摘要里看得见。
 			if (
 				isJournalFurniture(p.text, p.rect, options.pageHeight)
-				|| p.type !== 'title' && !((p.type === 'heading' || /^\d/.test(p.text.trim())) && isSectionHeadingName(p.text)) &&
-					isRunningHeadOrFoot(p.rect, options.pageHeight, p.group.length, p.text)
+				|| p.type !== 'title' && !isFigureOrTableCaption &&
+					!((p.type === 'heading' || /^\d/.test(p.text.trim())) && isSectionHeadingName(p.text)) &&
+					isRunningHeadOrFoot(p.rect, options.pageHeight, p.group.length, p.text) && !goesWithText(p.group as SpanLine[])
 			) {
 				keepReason = keepReason ?? 'running-head';
 			}

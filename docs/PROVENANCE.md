@@ -74,7 +74,7 @@ No code, but the idea was seen there first and is acknowledged with thanks:
 ## New after 1.0.0
 
 Written in this repository for it, no counterpart in PaperMirror: `structure/pageFlow.ts`, `structure/runningText.ts`,
-`structure/columnStamps.ts`, `structure/captionLabel.ts`.
+`structure/columnStamps.ts`, `structure/captionLabel.ts`, `structure/floatNotes.ts`.
 
 ## Not certain
 

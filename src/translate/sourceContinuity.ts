@@ -162,12 +162,14 @@ function fontSize(block: SourceBlock): number {
 
 function comparable(a: SourceBlock, b: SourceBlock): boolean {
 	if (!rects(a) || !rects(b)) return false;
-	const wa = width(a), wb = width(b);
+	const like = (p: number, q: number): boolean => Math.min(p, q) / Math.max(p, q) >= 0.75;
 	const fa = fontSize(a), fb = fontSize(b);
 	// 4.9: one sentence is set in one size. 0.8 let a 7pt figure legend ending
 	// in a comma claim the 8.5pt body paragraph below it as its continuation
 	// (JAMA Neurology 2025 p2), so the legend's translation absorbed body text.
-	return Math.min(wa, wb) / Math.max(wa, wb) >= 0.75 && Math.min(fa, fb) / Math.max(fa, fb) >= 0.9;
+	// A wide note at the foot of a column makes the column look wider than its text (2757 p1).
+	return (like(width(a), width(b)) || Math.min(a.sourceText.length, b.sourceText.length) >= 60 && like(a.boundingBox!.width, b.boundingBox!.width)) &&
+		Math.min(fa, fb) / Math.max(fa, fb) >= 0.9;
 }
 
 function filledTail(block: SourceBlock): boolean {
@@ -180,12 +182,29 @@ function filledTail(block: SourceBlock): boolean {
 	return last[2] - last[0] >= w * 0.75 && Math.abs(right - last[2]) <= Math.max(fontSize(block) * 1.5, w * 0.035);
 }
 
+/**
+ * A heading stands right over text, or at the foot of a page with its text on the next. The names of the panels and the
+ * numbers of the axes of a figure look like headings and are none (2699 p10: "CTA 1VD", "100").
+ */
+function headsText(all: readonly SourceBlock[], i: number): boolean {
+	const h = all[i]!, box = h.boundingBox;
+	if (!/\p{L}{3}/u.test(h.sourceText)) return false;
+	let k = i + 1;
+	while (k < all.length && all[k]!.type === 'heading' && /\p{L}{3}/u.test(all[k]!.sourceText)) k++;
+	if (all[k]?.type === 'heading') return false; // a number: the axis of a plot
+	const next = all[k]?.boundingBox;
+	if (!box || !next) return true;
+	const below = next.y - (box.y + box.height);
+	return all[k]!.column !== h.column || k - i > 1 || below < fontSize(h) * 4;
+}
+
 function sectionBetween(a: Candidate, b: Candidate): boolean {
-	return a.all.slice(a.index + 1, b.index).some(isSectionBarrier);
+	return a.all.slice(a.index + 1, b.index).some((x, k) => isSectionBarrier(x) && headsText(a.all, a.index + 1 + k));
 }
 
 function boundaryHasSection(item: Candidate, side: 'before' | 'after'): boolean {
-	return (side === 'before' ? item.all.slice(0, item.index) : item.all.slice(item.index + 1)).some(isSectionBarrier);
+	const from = side === 'before' ? 0 : item.index + 1, to = side === 'before' ? item.index : item.all.length;
+	return item.all.slice(from, to).some((x, k) => isSectionBarrier(x) && headsText(item.all, from + k));
 }
 
 function samePageLink(a: Candidate, b: Candidate): boolean {
@@ -317,6 +336,58 @@ function pageHead<T extends Candidate>(group: readonly T[]): T | undefined {
 	return group[i];
 }
 
+/** Text that is whole by itself: a box, a note, set between the two halves of a sentence. */
+const whole = (c: Candidate, than?: Candidate): boolean =>
+	!unfinished(c.block.sourceText) && !startsContinuation(c.block.sourceText)
+	// So is a note in smaller type, which may end without a stop ("… available at the end of the article").
+	|| !!than && fontSize(c.block) > 0 && fontSize(c.block) < fontSize(than.block) * 0.9;
+/** Ends in the middle of a sentence at the end of a full line. */
+const leftOpen = (c: Candidate): boolean => c.block.sourceText.length >= 60 && unfinished(c.block.sourceText) && filledTail(c.block);
+const beginsSmall = (c: Candidate): boolean => /^\p{Ll}/u.test(clean(c.block.sourceText)) && c.block.sourceText.length >= 60;
+const REACH = 4;
+
+/**
+ * The links on one page, as positions in `group`. First each block with the one after it; then a sentence left open at
+ * the foot of a column with the small letter at the head of the next one, past boxes and notes that are whole by
+ * themselves (3145 p2: "Essentials" under the first column).
+ */
+function pageLinks(group: readonly Candidate[]): Array<[number, number]> {
+	const links: Array<[number, number]> = [];
+	for (let i = 1; i < group.length; i++) if (samePageLink(group[i - 1]!, group[i]!)) links.push([i - 1, i]);
+	const from = new Set(links.map(l => l[0])), to = new Set(links.map(l => l[1]));
+	for (let i = 0; i < group.length - 2; i++) {
+		if (from.has(i) || !leftOpen(group[i]!)) continue;
+		for (let j = i + 2; j < group.length && j <= i + REACH && whole(group[j - 1]!, group[i]!); j++) {
+			const a = group[i]!, b = group[j]!, x = a.block, y = b.block;
+			if (to.has(j) || !beginsSmall(b)) continue;
+			if (
+				typeof x.column === 'number' && x.column >= 0 && y.column === x.column + 1 && x.pageIndex === y.pageIndex && !x.isReference && !y.isReference
+				&& comparable(x, y) && !sectionBetween(a, b)
+			) {
+				links.push([i, j]);
+				from.add(i);
+				to.add(j);
+			}
+			break;
+		}
+	}
+	return links;
+}
+
+/** The link from one page to the next, past what is whole by itself at the end of the one and the start of the other. */
+function overPage<T extends Candidate>(before: readonly T[], after: readonly T[]): [T, T] | undefined {
+	const tail = pageTail(before), head = pageHead(after);
+	if (!tail || !head) return undefined;
+	if (crossPageLink(tail, head)) return [tail, head];
+	const linked = pageLinks(before), taken = pageLinks(after);
+	let i = before.length - 1;
+	while (i > 0 && before.length - i < REACH && whole(before[i]!)) i--;
+	let j = 0;
+	while (j < after.length - 1 && j < REACH - 1 && whole(after[j]!)) j++;
+	const a = before[i]!, b = after[j]!;
+	return leftOpen(a) && beginsSmall(b) && !linked.some(l => l[0] === i) && !taken.some(l => l[1] === j) && crossPageLink(a, b) ? [a, b] : undefined;
+}
+
 /**
  * Neighbours are source-only and must belong to the immediately adjacent
  * pages. Contexts are returned only for the supplied current-page blocks.
@@ -334,20 +405,16 @@ export function buildContinuityContexts(
 	const next = candidates(neighbors.next ?? []).filter(item => item.block.pageIndex === page + 1);
 	const groups = [previous, current, next].map(group => group.map(item => ({ ...item } as Node)));
 	for (const group of groups) {
-		for (let i = 1; i < group.length; i++) {
-			const before = group[i - 1]!, after = group[i]!;
-			if (samePageLink(before, after)) {
-				before.next = after;
-				after.previous = before;
-			}
+		for (const [i, j] of pageLinks(group)) {
+			group[i]!.next = group[j]!;
+			group[j]!.previous = group[i]!;
 		}
 	}
 	for (let i = 1; i < groups.length; i++) {
-		const a = groups[i - 1]!, b = groups[i]!;
-		const before = pageTail(a), after = pageHead(b);
-		if (before && after && crossPageLink(before, after)) {
-			before.next = after;
-			after.previous = before;
+		const link = overPage(groups[i - 1]!, groups[i]!);
+		if (link) {
+			link[0].next = link[1];
+			link[1].previous = link[0];
 		}
 	}
 	const ids = new Map<string, number>();
@@ -375,25 +442,14 @@ export function contextualSourceText(block: SourceBlock): string {
  */
 export function continuityLinks(pages: readonly SourceBlock[][]): [string, string][] {
 	const links: [string, string][] = [];
-	let previousLast: Candidate | undefined;
-	let previousPage = -2;
+	let previous: Candidate[] = [], previousPage = -2;
 	for (const blocks of pages) {
-		const group = candidates(blocks);
-		const first = pageHead(group);
-		if (previousLast && first && first.block.pageIndex === previousPage + 1 && crossPageLink(previousLast, first)) {
-			links.push([previousLast.block.id, first.block.id]);
-		}
-		for (let i = 1; i < group.length; i++) {
-			if (samePageLink(group[i - 1]!, group[i]!)) links.push([group[i - 1]!.block.id, group[i]!.block.id]);
-		}
-		if (group.length) {
-			previousLast = pageTail(group);
-			previousPage = previousLast!.block.pageIndex;
-		}
-		else {
-			previousLast = undefined;
-			previousPage = blocks[0]?.pageIndex ?? previousPage + 1;
-		}
+		const group = candidates(blocks), page = group[0]?.block.pageIndex ?? blocks[0]?.pageIndex ?? previousPage + 1;
+		const over = page === previousPage + 1 ? overPage(previous, group) : undefined;
+		if (over) links.push([over[0].block.id, over[1].block.id]);
+		for (const [i, j] of pageLinks(group)) links.push([group[i]!.block.id, group[j]!.block.id]);
+		previous = group;
+		previousPage = page;
 	}
 	return links;
 }

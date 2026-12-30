@@ -17,6 +17,13 @@ not change is taken from the cache as before. No identity string changed.
 - Captions of supplements ("Table S2.", "eFigure 1", "Supplementary Table 3"); tables wider than their caption.
 - Numbered headings ("3.2. Lack of …") and names of sections on a line of their own.
 - A line that came in two pieces is put together again; a step in size before a new sentence ends a paragraph.
+- Text that runs to the foot of a full page is translated: its last two lines were taken for a running foot and stayed
+  in the original language.
+- Columns with a figure across them are read past it, or not, as their sentences go on.
+- A sentence is followed past a box, a note in small type, or the names and numbers of a figure, to the next column or
+  page. Its two halves are translated together.
+- "Table 2 and Supplemental Table 3 show …" is text, no caption; nor is a line of a list of tables. Notes under a table
+  ("Values are n (%).", "HU Hounsfield unit; …") are typed as part of it.
 
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
 
