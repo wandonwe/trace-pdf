@@ -179,6 +179,11 @@ export function isRunningHeadOrFoot(rect: Rect, pageHeight: number, lineCount: n
 export function isSectionHeadingName(text: string): boolean {
 	return SECTION_NAME.test(text.trim());
 }
+/** A line that holds the name of a section and nothing else: "Results", "4. Discussion", "C O N C L U S I O N S". */
+export function isSectionNameLine(text: string): boolean {
+	const t = text.trim();
+	return /^(?:\d{1,2}\.?\s+)?\p{Lu}/u.test(t) && SECTION_NAME.test(/^(?:\p{Lu} )+\p{Lu}$/u.test(t) ? t.replace(/ /g, '') : t);
+}
 const SECTION_NAME =
 	/^(?:\d{1,2}\.?\s+)?(?:introduction|background|methods?|materials\s+and\s+methods|patients\s+and\s+methods|results|discussion|conclusions?|abstract|summary|acknowledg(?:e)?ments?|limitations)$/i;
 

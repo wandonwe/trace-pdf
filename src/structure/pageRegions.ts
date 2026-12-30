@@ -3,6 +3,7 @@ import type { SourceBlock, SourceRegion } from '../types/models.js';
 import { tableCellBounds } from './tableModel.js';
 import { coalesceRegions } from './regionCoalescer.js';
 import { orderBlocksForReading } from './readingOrder.js';
+import { correctColumns } from './columnStamps.js';
 import { repairBodyColumnOwnership } from './bodyColumnContinuity.js';
 import { mergedSpanIds, withSpanIds } from './spanProvenance.js';
 type Rect = [number, number, number, number];
@@ -88,7 +89,7 @@ export function finalizePageRegions(blocks: SourceBlock[], pageHeight: number, o
 	const captions = protectedBlocks.filter(isPanel).flatMap(b => b.lineRectsPdf ?? []);
 	const body = blocks.filter(b => !protectedBlocks.includes(b));
 	const prose = coalesceRegions(hasPanel || repairedColumns ? orderBlocksForReading(body) : body, [...obstacles, ...formulas, ...captions]);
-	return assignPageRegions(orderBlocksForReading([...prose, ...protectedBlocks]), pageHeight);
+	return assignPageRegions(correctColumns(orderBlocksForReading([...prose, ...protectedBlocks])), pageHeight);
 }
 
 const PERSON_NAME = /^\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){1,3}$/u;

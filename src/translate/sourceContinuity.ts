@@ -98,7 +98,17 @@ function startsContinuation(text: string): boolean {
 	const value = clean(text);
 	// Capitals alone cannot establish continuation into a new paragraph. A
 	// lower-case word, number, unfinished parenthesis/list, or comparator can.
+	// A raised number before a capital is the mark of a note or an address, not the middle of a sentence.
+	if (/^[⁰¹²³⁴⁵⁶⁷⁸⁹]+[a-z]?\s?\p{Lu}/u.test(value)) return false;
 	return /^[\p{Ll}\p{N},;:)\]\-–—(<≤≥=]/u.test(value);
+}
+
+/** No sentence ends on such a word: what follows goes on with it even if it begins with a name or an acronym ("showing a" | "C-statistic of 0.73"). */
+const DANGLING =
+	/\s(?:an?|the|of|for|in|on|at|by|to|with|from|into|and|or|nor|but|that|which|whose|than|as|between|among|during|was|were|is|are|been|has|have|had|our|their|its|this|these|those|using|versus|vs\.?)$/;
+function carriesOn(x: SourceBlock, y: SourceBlock): boolean {
+	if (startsContinuation(y.sourceText)) return true;
+	return !x.isReference && DANGLING.test(clean(x.sourceText)) && /^[“"'‘(\[]?\p{Lu}/u.test(clean(y.sourceText));
 }
 
 function isBody(block: SourceBlock): boolean {
@@ -181,7 +191,7 @@ function boundaryHasSection(item: Candidate, side: 'before' | 'after'): boolean 
 function samePageLink(a: Candidate, b: Candidate): boolean {
 	const x = a.block, y = b.block;
 	if (x.pageIndex !== y.pageIndex || sectionBetween(a, b) || !referenceLink(x, y)) return false;
-	if (!unfinished(x.sourceText) || !startsContinuation(y.sourceText) || !comparable(x, y)) return false;
+	if (!unfinished(x.sourceText) || !carriesOn(x, y) || !comparable(x, y)) return false;
 	const bx = x.boundingBox!, by = y.boundingBox!;
 	const overlap = Math.min(bx.x + bx.width, by.x + by.width) - Math.max(bx.x, by.x);
 	const sameColumn = typeof x.column === 'number' && typeof y.column === 'number' ? x.column === y.column : overlap >= Math.max(bx.width, by.width) * 0.55;
@@ -216,7 +226,7 @@ function crossPageLink(a: Candidate, b: Candidate): boolean {
 	return b.block.pageIndex === a.block.pageIndex + 1
 		&& referenceLink(a.block, b.block)
 		&& !boundaryHasSection(a, 'after') && !boundaryHasSection(b, 'before')
-		&& unfinished(a.block.sourceText) && startsContinuation(b.block.sourceText)
+		&& unfinished(a.block.sourceText) && carriesOn(a.block, b.block)
 		&& comparable(a.block, b.block) && filledTail(a.block);
 }
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Structure of the page. **Pages that are divided differently are translated again** the next time they are opened; what did
+not change is taken from the cache as before. No identity string changed.
+
+- **Reading order from geometry** (`structure/pageFlow`): two blocks are compared by what stands between them, not by the
+  number of their column. Lines are put in this order before they become paragraphs, blocks once more at the end.
+  Pages with text in two columns over references in three, margins, lists of terms and tables set sideways are read
+  as they stand.
+- **Text is no table** (`structure/runningText`): a table ends where the text under it begins; references are never cells,
+  on a page that holds other text too.
+- **Columns from the blocks** (`structure/columnStamps`): the page-wide vote is corrected once the blocks stand, so a
+  sentence that goes on in the next column is found.
+- Sentences are followed across a break after a word that ends none ("showing a" | "C-statistic").
+- Captions of supplements ("Table S2.", "eFigure 1", "Supplementary Table 3"); tables wider than their caption.
+- Numbered headings ("3.2. Lack of …") and names of sections on a line of their own.
+- A line that came in two pieces is put together again; a step in size before a new sentence ends a paragraph.
+
+Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
+
 ## 1.0.0 — 2026-12-28
 
 First version of its own. The engine was part of PaperMirror for Zotero until 5.7.1 / 6.0 (see docs/PROVENANCE.md).

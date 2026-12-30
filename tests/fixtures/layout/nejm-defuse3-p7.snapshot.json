@@ -595,42 +595,48 @@
 		"text": "* An tubidosirufi was amufegusu in 90 pa"
 	},
 	{
+		"type": "paragraph",
+		"column": -1,
+		"readingIndex": 67,
+		"text": "** Dadegug volume at 24 hours was olumud"
+	},
+	{
 		"type": "heading",
 		"column": 0,
-		"readingIndex": 67,
+		"readingIndex": 68,
 		"text": "Elerubu Uresomag"
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
-		"readingIndex": 68,
-		"mode": "preserve",
-		"text": "n cuca j oce 378;8 apul.org February 22,"
-	},
-	{
-		"type": "heading",
-		"column": 0,
+		"column": -1,
 		"readingIndex": 69,
-		"mode": "preserve",
-		"text": "The Lad Rufetoc Journal of Opiguref"
+		"text": "osun of the isilogi atupemes temanalug c"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
 		"readingIndex": 70,
 		"mode": "preserve",
-		"text": "Obopenacic from apul.org on May 17, 2023"
+		"text": "n cuca j oce 378;8 apul.org February 22,"
+	},
+	{
+		"type": "heading",
+		"column": 0,
+		"readingIndex": 71,
+		"mode": "preserve",
+		"text": "The Lad Rufetoc Journal of Opiguref"
 	},
 	{
 		"type": "paragraph",
-		"column": 1,
-		"readingIndex": 71,
-		"text": "osun of the isilogi atupemes temanalug c"
+		"column": 0,
+		"readingIndex": 72,
+		"mode": "preserve",
+		"text": "Obopenacic from apul.org on May 17, 2023"
 	},
 	{
 		"type": "heading",
 		"column": 2,
-		"readingIndex": 72,
+		"readingIndex": 73,
 		"mode": "preserve",
 		"text": "714"
 	}

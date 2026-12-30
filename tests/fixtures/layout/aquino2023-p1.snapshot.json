@@ -26,7 +26,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": -1,
+		"column": 0,
 		"readingIndex": 4,
 		"text": "Nusilisuc by Otunilu Cigimagadilu. D.B. "
 	},
@@ -45,45 +45,33 @@
 	},
 	{
 		"type": "paragraph",
-		"column": -1,
+		"column": 0,
 		"readingIndex": 7,
-		"text": "Purpose: To olodusu ECV ilocabulutidot f"
-	},
-	{
-		"type": "paragraph",
-		"column": -1,
-		"readingIndex": 8,
-		"text": "Materials and Methods: In this gibimi-ce"
-	},
-	{
-		"type": "paragraph",
-		"column": -1,
-		"readingIndex": 9,
 		"text": "Supplemental gutotoni is liromimid for t"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 10,
+		"readingIndex": 8,
 		"text": "Lato inoratesil sadolidesic (LGE) MRI is"
 	},
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 11,
+		"readingIndex": 9,
 		"text": "umilelupuri over the leti lacala with a "
 	},
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 12,
+		"readingIndex": 10,
 		"mode": "preserve",
 		"text": "Ibubudac with potame-tuguragegic itobanu"
 	},
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 13,
+		"readingIndex": 11,
 		"mode": "preserve",
 		"text": "This fabi is for dafabulo nim only. To i"
 	}

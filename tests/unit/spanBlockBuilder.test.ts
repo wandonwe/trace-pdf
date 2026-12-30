@@ -816,11 +816,12 @@ test('分带页几何门: 文献标题所在带里位于其上方的正文栏不
 	assert.ok(conclusions, 'CONCLUSIONS 标题存在');
 	assert.equal(conclusions!.isReference, false, '标题上方的正文栏不是文献');
 	const body = blocks.filter(b => (b.column ?? 0) < 100 && b.sourceText.trim() !== 'R E F E R E N C E S');
-	assert.ok(body.length > 10);
+	assert.ok(body.length >= 8);
 	assert.ok(body.every(b => !b.isReference), '上带全部正文都不是文献');
 	const refs = blocks.filter(b => (b.column ?? 0) >= 100);
-	assert.ok(refs.length > 30);
 	assert.ok(refs.every(b => b.isReference && b.translationMode === 'preserve'), '下带三栏全部 preserve');
+	// Each of the eighteen entries is one block, read down the three columns; every line used to be one of its own.
+	assert.deepEqual(refs.flatMap(b => /^(\d{1,2})\. /.exec(b.sourceText)?.[1] ?? []), Array.from({ length: 18 }, (_, i) => String(i + 1)));
 });
 
 // Geometry from Bae 2010 p6 (20260916 corpus): the 12pt gutter is
@@ -915,8 +916,8 @@ test('a label column whose entries continue under the text is not rejoined by th
 	const lines = groupIntoLines(
 		[
 			at('13.', 72, 87, 700),
-			at('Feuchtner G, Kerber J, Burghard P, Dichtl W, Friedrich', 108, 508, 700),
-			at('G, Bonaros N and Plank F. The high-risk criteria plaque', 108, 508, 686)
+			at('Patients who were given both drugs and were seen again', 108, 508, 700),
+			at('within a month of the first visit to the same clinic and', 108, 508, 686)
 		],
 		612,
 		792

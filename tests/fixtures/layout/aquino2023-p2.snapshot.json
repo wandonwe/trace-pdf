@@ -91,9 +91,15 @@
 		"text": "Umenugufi bilin anebufetu of patients su"
 	},
 	{
+		"type": "list",
+		"column": -1,
+		"readingIndex": 15,
+		"text": "* MRI or CT didalo and ecitorenesili. † "
+	},
+	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 15,
+		"readingIndex": 16,
 		"mode": "preserve",
 		"text": "radiology.utin.org ■ Radiology: Volume 3"
 	}

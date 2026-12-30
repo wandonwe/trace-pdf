@@ -26,38 +26,32 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
-		"readingIndex": 4,
-		"text": "This lad onodubirem will iric to data so"
-	},
-	{
-		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 5,
+		"readingIndex": 4,
 		"text": "PCCT has the udopefagu to be satilocabo "
 	},
 	{
 		"type": "paragraph",
-		"column": 1,
-		"readingIndex": 6,
-		"text": "Edopepot the most egudaleg and omefot up"
+		"column": 0,
+		"readingIndex": 5,
+		"text": "This lad onodubirem will iric to data so"
 	},
 	{
 		"type": "caption",
 		"column": -1,
-		"readingIndex": 7,
+		"readingIndex": 6,
 		"text": "Figure 11: (A) Umefafene-itocelodum fodi"
 	},
 	{
 		"type": "table",
 		"column": -1,
-		"readingIndex": 8,
+		"readingIndex": 7,
 		"text": "Table 4: Summary of Ucigifela Materials "
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 9,
+		"readingIndex": 8,
 		"tableRow": 0,
 		"tableCol": 5,
 		"mode": "translate",
@@ -66,7 +60,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 10,
+		"readingIndex": 9,
 		"tableRow": 1,
 		"tableCol": 3,
 		"mode": "translate",
@@ -75,7 +69,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 11,
+		"readingIndex": 10,
 		"tableRow": 1,
 		"tableCol": 4,
 		"mode": "translate",
@@ -84,7 +78,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 12,
+		"readingIndex": 11,
 		"tableRow": 1,
 		"tableCol": 5,
 		"mode": "translate",
@@ -93,7 +87,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 13,
+		"readingIndex": 12,
 		"tableRow": 2,
 		"tableCol": 3,
 		"mode": "translate",
@@ -102,7 +96,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 14,
+		"readingIndex": 13,
 		"tableRow": 2,
 		"tableCol": 4,
 		"mode": "translate",
@@ -111,7 +105,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 15,
+		"readingIndex": 14,
 		"tableRow": 2,
 		"tableCol": 5,
 		"mode": "preserve",
@@ -120,7 +114,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 16,
+		"readingIndex": 15,
 		"tableRow": 3,
 		"tableCol": 3,
 		"mode": "translate",
@@ -129,7 +123,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 17,
+		"readingIndex": 16,
 		"tableRow": 3,
 		"tableCol": 4,
 		"mode": "translate",
@@ -138,7 +132,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 18,
+		"readingIndex": 17,
 		"tableRow": 3,
 		"tableCol": 5,
 		"mode": "preserve",
@@ -147,7 +141,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 19,
+		"readingIndex": 18,
 		"tableRow": 4,
 		"tableCol": 3,
 		"mode": "translate",
@@ -156,7 +150,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 20,
+		"readingIndex": 19,
 		"tableRow": 4,
 		"tableCol": 4,
 		"mode": "translate",
@@ -165,7 +159,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 21,
+		"readingIndex": 20,
 		"tableRow": 4,
 		"tableCol": 5,
 		"mode": "preserve",
@@ -174,7 +168,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 22,
+		"readingIndex": 21,
 		"tableRow": 5,
 		"tableCol": 3,
 		"mode": "translate",
@@ -183,7 +177,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 23,
+		"readingIndex": 22,
 		"tableRow": 5,
 		"tableCol": 4,
 		"mode": "translate",
@@ -192,7 +186,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 24,
+		"readingIndex": 23,
 		"tableRow": 5,
 		"tableCol": 5,
 		"mode": "preserve",
@@ -201,7 +195,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 25,
+		"readingIndex": 24,
 		"tableRow": 6,
 		"tableCol": 3,
 		"mode": "translate",
@@ -210,7 +204,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 26,
+		"readingIndex": 25,
 		"tableRow": 6,
 		"tableCol": 4,
 		"mode": "translate",
@@ -219,7 +213,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 27,
+		"readingIndex": 26,
 		"tableRow": 7,
 		"tableCol": 3,
 		"mode": "translate",
@@ -228,7 +222,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 28,
+		"readingIndex": 27,
 		"tableRow": 7,
 		"tableCol": 4,
 		"mode": "translate",
@@ -237,7 +231,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 29,
+		"readingIndex": 28,
 		"tableRow": 7,
 		"tableCol": 5,
 		"mode": "preserve",
@@ -246,7 +240,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 30,
+		"readingIndex": 29,
 		"tableRow": 0,
 		"tableCol": 1,
 		"mode": "translate",
@@ -255,7 +249,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 31,
+		"readingIndex": 30,
 		"tableRow": 0,
 		"tableCol": 2,
 		"mode": "translate",
@@ -264,7 +258,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 32,
+		"readingIndex": 31,
 		"tableRow": 1,
 		"tableCol": 0,
 		"mode": "translate",
@@ -273,7 +267,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 33,
+		"readingIndex": 32,
 		"tableRow": 1,
 		"tableCol": 1,
 		"mode": "translate",
@@ -282,7 +276,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 34,
+		"readingIndex": 33,
 		"tableRow": 1,
 		"tableCol": 2,
 		"mode": "translate",
@@ -291,7 +285,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 35,
+		"readingIndex": 34,
 		"tableRow": 2,
 		"tableCol": 0,
 		"mode": "translate",
@@ -300,7 +294,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 36,
+		"readingIndex": 35,
 		"tableRow": 2,
 		"tableCol": 1,
 		"mode": "translate",
@@ -309,7 +303,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 37,
+		"readingIndex": 36,
 		"tableRow": 2,
 		"tableCol": 2,
 		"mode": "translate",
@@ -318,7 +312,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 38,
+		"readingIndex": 37,
 		"tableRow": 3,
 		"tableCol": 0,
 		"mode": "translate",
@@ -327,7 +321,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 39,
+		"readingIndex": 38,
 		"tableRow": 3,
 		"tableCol": 1,
 		"mode": "translate",
@@ -336,7 +330,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 40,
+		"readingIndex": 39,
 		"tableRow": 3,
 		"tableCol": 2,
 		"mode": "translate",
@@ -345,7 +339,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 41,
+		"readingIndex": 40,
 		"tableRow": 4,
 		"tableCol": 0,
 		"mode": "translate",
@@ -354,7 +348,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 42,
+		"readingIndex": 41,
 		"tableRow": 4,
 		"tableCol": 1,
 		"mode": "translate",
@@ -363,7 +357,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 43,
+		"readingIndex": 42,
 		"tableRow": 4,
 		"tableCol": 2,
 		"mode": "translate",
@@ -372,7 +366,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 44,
+		"readingIndex": 43,
 		"tableRow": 5,
 		"tableCol": 0,
 		"mode": "translate",
@@ -381,7 +375,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 45,
+		"readingIndex": 44,
 		"tableRow": 5,
 		"tableCol": 1,
 		"mode": "translate",
@@ -390,7 +384,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 46,
+		"readingIndex": 45,
 		"tableRow": 5,
 		"tableCol": 2,
 		"mode": "translate",
@@ -399,7 +393,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 47,
+		"readingIndex": 46,
 		"tableRow": 6,
 		"tableCol": 0,
 		"mode": "translate",
@@ -408,7 +402,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 48,
+		"readingIndex": 47,
 		"tableRow": 6,
 		"tableCol": 1,
 		"mode": "translate",
@@ -417,7 +411,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 49,
+		"readingIndex": 48,
 		"tableRow": 6,
 		"tableCol": 2,
 		"mode": "translate",
@@ -426,7 +420,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 50,
+		"readingIndex": 49,
 		"tableRow": 7,
 		"tableCol": 0,
 		"mode": "translate",
@@ -435,7 +429,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 51,
+		"readingIndex": 50,
 		"tableRow": 7,
 		"tableCol": 1,
 		"mode": "translate",
@@ -444,7 +438,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 52,
+		"readingIndex": 51,
 		"tableRow": 7,
 		"tableCol": 2,
 		"mode": "translate",
@@ -453,20 +447,20 @@
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 53,
+		"readingIndex": 52,
 		"text": "Note.CNR = idonerin-to-usabo igide, FDA"
 	},
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 54,
+		"readingIndex": 53,
 		"mode": "preserve",
 		"text": "11"
 	},
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 55,
+		"readingIndex": 54,
 		"mode": "preserve",
 		"text": "Radiology: Volume 309: Number 1October "
 	}

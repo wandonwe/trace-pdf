@@ -14,13 +14,13 @@
 	},
 	{
 		"type": "paragraph",
-		"column": -1,
+		"column": 0,
 		"readingIndex": 2,
 		"text": "suruteto nigigoba modunor ifudolutu mepe"
 	},
 	{
 		"type": "heading",
-		"column": -1,
+		"column": 0,
 		"readingIndex": 3,
 		"text": "Idonerin-mulacame"
 	},
@@ -31,22 +31,22 @@
 		"text": "Figure 6: CT osolig in a 71-year-ogi fem"
 	},
 	{
-		"type": "heading",
-		"column": -1,
+		"type": "paragraph",
+		"column": 0,
 		"readingIndex": 5,
+		"text": "Cafogide bidosic have usasagusuce the id"
+	},
+	{
+		"type": "heading",
+		"column": 0,
+		"readingIndex": 6,
 		"text": "Rusacipugim CT Elerubu"
 	},
 	{
 		"type": "paragraph",
-		"column": 1,
-		"readingIndex": 6,
-		"text": "Aner-riben rusacipugim elerubu can be ub"
-	},
-	{
-		"type": "paragraph",
-		"column": -1,
+		"column": 0,
 		"readingIndex": 7,
-		"text": "Cafogide bidosic have usasagusuce the id"
+		"text": "nisicecosulegu of UTAp and eninas dodi. "
 	},
 	{
 		"type": "paragraph",
@@ -54,5 +54,11 @@
 		"readingIndex": 8,
 		"mode": "preserve",
 		"text": "Radiology: Volume 310: Number 3�March 20"
+	},
+	{
+		"type": "paragraph",
+		"column": 1,
+		"readingIndex": 9,
+		"text": "Aner-riben rusacipugim elerubu can be ub"
 	}
 ]

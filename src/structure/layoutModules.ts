@@ -21,6 +21,7 @@
  * Pure module — no DOM, no Zotero APIs, unit-tested.
  */
 
+import { REFERENCES_HEADINGS } from './referenceDetect.js';
 import type { SourceBlock } from '../types/models.js';
 
 export type ModuleAnchorType = 'heading' | 'column-continuation' | 'figure' | 'table' | 'references';
@@ -35,10 +36,6 @@ export interface LayoutModule {
 	/** Member block ids in reading order — the anchor is always first. */
 	memberIds: string[];
 }
-
-// 字间空格标题 (2.7.2, 审核 C-2): jacc2020-p15 "R E F E R E N C E S" 排成字距体,
-// 原正则不认,整段三栏参考文献被当正文切碎翻译。
-const REFERENCES_HEADINGS = /^(r\s*e\s*f\s*e\s*r\s*e\s*n\s*c\s*e\s*s|bibliography|literature\s+cited|参考文献|參考文獻|引用文献)\s*$/i;
 
 const isHeadingType = (b: SourceBlock): boolean => b.type === 'heading' || b.type === 'title';
 const isReferencesHeading = (b: SourceBlock): boolean => isHeadingType(b) && REFERENCES_HEADINGS.test(b.sourceText.trim());

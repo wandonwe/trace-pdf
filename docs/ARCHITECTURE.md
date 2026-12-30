@@ -34,6 +34,14 @@ Any module path is importable. Stable across a major version: `host/*`, `pdf/pdf
 `typeset/strictPageReplacement`, `export/translatedPdfBuilder`, `cache/cacheManager`, `types/models`. Others may change
 in a minor version, with a line in the changelog.
 
+## How a page is ordered
+
+`flowOrder` in `structure/pageFlow` is the only place that decides what is read after what: once for the lines, before
+paragraphs are made, and once for the finished blocks. It works on rectangles, type sizes and a few flags, in units of
+the type size, so it gives the same answer at any scale and for any order of input. Column numbers are not read for it.
+They are still needed to keep columns apart while paragraphs are joined, and `structure/columnStamps` corrects them
+at the end.
+
 ## Tests
 
 - `tests/unit`, `tests/integration`: run everywhere. Page fixtures are real geometry with invented words

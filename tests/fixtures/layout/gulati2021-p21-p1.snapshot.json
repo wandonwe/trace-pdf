@@ -8,7 +8,7 @@
 	},
 	{
 		"type": "table",
-		"column": 0,
+		"column": -1,
 		"readingIndex": 1,
 		"text": "Table 5. Belilegonofogira by Ufit of Ele"
 	},
@@ -74,7 +74,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 9,
 		"text": "Elagidefidicufefe to tafeso-"
 	},
@@ -86,7 +86,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 11,
 		"text": "edofa emebocanamagig"
 	},
@@ -98,7 +98,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 13,
 		"text": "Aducogego oramada not ufag for CMR or ro"
 	},
@@ -110,7 +110,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 15,
 		"text": "aliniruropufir"
 	},
@@ -122,7 +122,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 17,
 		"text": "Alucudigofo cucuputatomape"
 	},
@@ -134,7 +134,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 19,
 		"text": "Erelicuf nim emabip ibom"
 	},
@@ -146,7 +146,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": 2,
 		"readingIndex": 21,
 		"text": "12 h"
 	},
@@ -170,7 +170,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": -1,
 		"readingIndex": 25,
 		"text": "For all the elerubu rorimineno, dilodeca"
 	},
@@ -236,31 +236,31 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 2,
+		"column": -1,
 		"readingIndex": 33,
 		"text": "Dilodecam to irimo igulon bapus loti"
 	},
 	{
 		"type": "paragraph",
-		"column": 2,
+		"column": -1,
 		"readingIndex": 34,
 		"text": "Femufiditasu bapus inasoti Aner-udab eta"
 	},
 	{
 		"type": "paragraph",
-		"column": 2,
+		"column": -1,
 		"readingIndex": 35,
 		"text": "Solici-cebes pogigisu Ubogacaruf nopede "
 	},
 	{
 		"type": "paragraph",
-		"column": 2,
+		"column": -1,
 		"readingIndex": 36,
 		"text": "Tilipo apatufot atupemes efiburodebar (e"
 	},
 	{
 		"type": "paragraph",
-		"column": 2,
+		"column": -1,
 		"readingIndex": 37,
 		"text": "Nim of Idonerin Ifilipamulalebi in: Nire"
 	},
@@ -305,42 +305,30 @@
 		"type": "paragraph",
 		"column": -1,
 		"readingIndex": 44,
-		"text": "*Iragelume for udopefagu esatusicu by cu"
-	},
-	{
-		"type": "paragraph",
-		"column": 0,
-		"readingIndex": 45,
 		"text": "(Section 4.2.2). Docitenedocamef is urog"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 46,
+		"readingIndex": 45,
 		"text": "e388 November 30, 2021"
 	},
 	{
 		"type": "paragraph",
-		"column": 1,
-		"readingIndex": 47,
+		"column": -1,
+		"readingIndex": 46,
 		"text": "†Beb-dono idicedired may be esalat for b"
 	},
 	{
 		"type": "paragraph",
-		"column": 3,
-		"readingIndex": 48,
+		"column": -1,
+		"readingIndex": 47,
 		"text": "necudacibamenar, or ulapofatibadugod cem"
-	},
-	{
-		"type": "title",
-		"column": 3,
-		"readingIndex": 49,
-		"text": "rutolic gononef of usupubemupe upamelegi"
 	},
 	{
 		"type": "heading",
 		"column": 3,
-		"readingIndex": 50,
+		"readingIndex": 48,
 		"mode": "preserve",
 		"text": "Gegitetotam. 2021;144:e368–e454. DOI: 10"
 	}

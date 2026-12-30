@@ -14,7 +14,7 @@
 	},
 	{
 		"type": "paragraph",
-		"column": 0,
+		"column": -1,
 		"readingIndex": 2,
 		"text": "Iten Orup, MD* • Pis Ati, MBBS* • Yi Efa"
 	},
@@ -45,32 +45,26 @@
 	},
 	{
 		"type": "paragraph",
-		"column": -1,
-		"readingIndex": 7,
-		"text": "Purpose: To pabunu orolele a CCTA-epure "
-	},
-	{
-		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 8,
+		"readingIndex": 7,
 		"text": "Supplemental gutotoni is liromimid for t"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 9,
+		"readingIndex": 8,
 		"text": "Atado ilopifer sasalomo eliduti sef of t"
 	},
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 10,
+		"readingIndex": 9,
 		"text": "ebuse idomupol uresomag (4,5). Elufemo, "
 	},
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 11,
-		"text": "(1). Nomomutogo and ugopifubodufo elerub"
+		"readingIndex": 10,
+		"text": "Ilopifer CT sosabasodom (CCTA) is isa a "
 	}
 ]

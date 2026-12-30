@@ -25,14 +25,14 @@ describe('TRACE 6.0 · lines read in their order', () => {
 		assert.equal(lines.indexOf('artery.'), 3, lines.slice(0, 7).join(' | '));
 	});
 
-	it('leaves entries of a line each apart', () => {
-		const lines = read([
+	it('reads a short line between full-width ones where it stands', () => {
+		const items = [
 			run('Department of Radiology, University Hospital, One Street, Some City, Country.', 51, 544, 700),
 			run('Another Institute.', 51, 130, 687.5),
 			run('Department of Medicine, University Hospital, Another Street, Some City, Country.', 51, 544, 675),
 			...columns(600, 14)
-		]);
-		assert.ok(lines.indexOf('Another Institute.') > 1);
+		];
+		assert.equal(read(items).indexOf('Another Institute.'), 1);
 	});
 
 	it('does not weld the longest line of a ragged column to the column beside it (3098 p7)', () => {

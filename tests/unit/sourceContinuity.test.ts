@@ -238,9 +238,9 @@ test('abbreviations still allow a visible independent sentence boundary or a fin
 test('after context recognises abbreviations until a real sentence end, without swallowing the following sentence', () => {
 	const a = body('a', 'No independent effect was reported by');
 	const b = below('b', 'Dr. Green et al. in the first cohort. The next finding was different.', 122);
-	// The first letter is capitalised because it is a title. That alone is not
-	// a continuation proof, so the conservative graph does not link this case.
-	assert.equal(buildContinuityContexts([a, b]).size, 0);
+	// A capital alone proves nothing; the word before it does: no sentence ends on "by".
+	assert.equal(buildContinuityContexts([a, b]).get('a')?.after, 'Dr. Green et al. in the first cohort.');
+	assert.equal(buildContinuityContexts([body('a', 'No independent effect was reported in 2019'), b]).size, 0);
 	const c = below('c', 'the team led by Dr. Green et al. in the first cohort. The next finding was different.', 122);
 	assert.equal(buildContinuityContexts([a, c]).get('a')?.after, 'the team led by Dr. Green et al. in the first cohort.');
 });
