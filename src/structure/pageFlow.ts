@@ -26,7 +26,7 @@
  *   6. a page may hold two settings, one under the other, with nothing between
  *      them but white: text in two columns, then references in three. The upper
  *      one is read to its end first;
- *   7. running heads and feet order nothing: they come first and last;
+ *   7. running heads and feet, with no text beyond them, order nothing: they come first and last;
  *   8. text in two columns, a figure across both, two columns again: geometry does not
  *      tell whether the columns go on past the figure. The sentences do.
  *
@@ -307,8 +307,26 @@ export function flowOrder(units: readonly FlowUnit[]): number[] {
 	return acrossWhite(units, plain) ?? plain;
 }
 
-function plainOrder(units: readonly FlowUnit[]): number[] {
-	const all = units.map((_, i) => i);
+/**
+ * What repeats from page to page is a head or a foot only where the text ends. The same paragraph at the same height on
+ * three pages, text over it and text under it, is read in its place.
+ */
+function headsAndFeet(units: readonly FlowUnit[]): readonly FlowUnit[] {
+	if (!units.some(u => u.furniture)) return units;
+	const text = units.filter(u => !u.furniture), hair = hairOf(units), area = union(text.map(u => u.rect));
+	if (!area) return units;
+	const margin = (area[3] - area[1]) * 0.08;
+	return units.map(u => {
+		// The lines of a head may be known one and not the other: at the edges they stay together.
+		if (!u.furniture || u.rect[3] > area[3] - margin || u.rect[1] < area[1] + margin) return u;
+		const mine = text.filter(t => overX(t.rect, u.rect, hair));
+		const inside = mine.some(t => t.rect[1] >= u.rect[3] - hair) && mine.some(t => t.rect[3] <= u.rect[1] + hair);
+		return inside ? { ...u, furniture: false } : u;
+	});
+}
+
+function plainOrder(given: readonly FlowUnit[]): number[] {
+	const units = headsAndFeet(given), all = units.map((_, i) => i);
 	const text = all.filter(i => !units[i]!.furniture);
 	if (!text.length) return all;
 	if (text.length < all.length) {
