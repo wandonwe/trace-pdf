@@ -793,15 +793,9 @@
 		"text": "5/28; χ² = 16.258, P <0.001]. Cecoboman,"
 	},
 	{
-		"type": "caption",
-		"column": 1,
-		"readingIndex": 93,
-		"text": "Fig. 3). Pepil-eramun sotimogus for obad"
-	},
-	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 94,
+		"readingIndex": 93,
 		"tableRow": 0,
 		"tableCol": 0,
 		"mode": "translate",
@@ -810,7 +804,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 95,
+		"readingIndex": 94,
 		"tableRow": 2,
 		"tableCol": 0,
 		"mode": "translate",
@@ -819,7 +813,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 96,
+		"readingIndex": 95,
 		"tableRow": 3,
 		"tableCol": 0,
 		"mode": "translate",
@@ -828,7 +822,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 97,
+		"readingIndex": 96,
 		"tableRow": 4,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -837,7 +831,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 98,
+		"readingIndex": 97,
 		"tableRow": 6,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -846,7 +840,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 99,
+		"readingIndex": 98,
 		"tableRow": 7,
 		"tableCol": 0,
 		"mode": "translate",
@@ -855,7 +849,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 100,
+		"readingIndex": 99,
 		"tableRow": 8,
 		"tableCol": 0,
 		"mode": "translate",
@@ -864,7 +858,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 101,
+		"readingIndex": 100,
 		"tableRow": 9,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -873,7 +867,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 102,
+		"readingIndex": 101,
 		"tableRow": 12,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -882,7 +876,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 103,
+		"readingIndex": 102,
 		"tableRow": 13,
 		"tableCol": 0,
 		"mode": "translate",
@@ -891,7 +885,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 104,
+		"readingIndex": 103,
 		"tableRow": 14,
 		"tableCol": 0,
 		"mode": "translate",
@@ -900,7 +894,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 105,
+		"readingIndex": 104,
 		"tableRow": 15,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -909,7 +903,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 106,
+		"readingIndex": 105,
 		"tableRow": 0,
 		"tableCol": 0,
 		"mode": "translate",
@@ -918,7 +912,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 107,
+		"readingIndex": 106,
 		"tableRow": 3,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -927,7 +921,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 108,
+		"readingIndex": 107,
 		"tableRow": 4,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -936,7 +930,7 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 109,
+		"readingIndex": 108,
 		"tableRow": 5,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -945,13 +939,13 @@
 	{
 		"type": "paragraph",
 		"column": 2,
-		"readingIndex": 110,
+		"readingIndex": 109,
 		"text": "itobanun CT"
 	},
 	{
 		"type": "title",
 		"column": 2,
-		"readingIndex": 111,
+		"readingIndex": 110,
 		"text": "1 3"
 	}
 ]

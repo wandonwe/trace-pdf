@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { SizeVote } from './sizeVote.js';
 import { isFurnitureLine, type FurnitureLine } from './furniture.js';
 import {
 	isReferenceTailLine,
@@ -87,7 +88,7 @@ import {
 	type Rect
 } from './paragraphHeuristics.js';
 import { runningText, standsAlone, tableWithoutText } from './runningText.js';
-import { FIGURE_OR_TABLE, TABLE_LABEL } from './captionLabel.js';
+import { FIGURE_OR_TABLE, isMention, TABLE_LABEL } from './captionLabel.js';
 import { flowOrder, type FlowUnit, linePieces, wordsOf } from './pageFlow.js';
 import { columnMeasure, endsOnPurpose, isItemList, isLeaderLine, type LineBox } from './lineCues.js';
 
@@ -164,7 +165,7 @@ function rectOf(items: SpanItem[]): Rect {
  * 尾巴上,整节结构在译文页上消失。改成 `>=` 让这一档落进来;更小的级差
  * (10→11 = 0.1)仍然不算跳变,以免正文里的字号抖动把段落切碎。
  */
-const FONT_JUMP_RATIO = 0.2;
+const FONT_JUMP_RATIO = 0.185;
 
 function sizeOf(items: SpanItem[]): number {
 	// Dominant by CHARACTER COUNT, not by span count: one superscript must not
@@ -173,24 +174,9 @@ function sizeOf(items: SpanItem[]): number {
 	// span-count vote TIES, where the ties-go-larger rule (meant for
 	// subscripts) crowned the drop cap: the welded line became a fake 25pt
 	// mid-column "title". One char of 25pt vs fifty chars of 10pt is not a tie.
-	const counts = new Map<number, number>();
-	for (const i of items) {
-		const s = i.fontSize ?? (i.rect[3] - i.rect[1]);
-		if (!(Number.isFinite(s) && s > 0)) {
-			continue;
-		}
-		const bucket = Math.round(s * 2) / 2;
-		counts.set(bucket, (counts.get(bucket) ?? 0) + Math.max(1, i.text.trim().length));
-	}
-	let best = 0;
-	let bestCount = -1;
-	for (const [bucket, count] of counts) {
-		if (count > bestCount || (count === bestCount && bucket > best)) {
-			best = bucket;
-			bestCount = count;
-		}
-	}
-	return best || 10;
+	const vote = new SizeVote();
+	for (const i of items) vote.add(i.fontSize ?? (i.rect[3] - i.rect[1]), Math.max(1, i.text.trim().length));
+	return vote.winner() || 10;
 }
 
 /** Some PDFs draw dotted section rules as text. They have no linguistic
@@ -264,6 +250,7 @@ function rowFontSize(row: { items: SpanItem[] }): number {
  */
 export function pageBodySize(lines: SpanLine[]): number {
 	const weight = new Map<number, number>();
+	const vote = new SizeVote();
 	const lineCount = new Map<number, number>();
 	let total = 0;
 	for (const line of lines) {
@@ -273,6 +260,7 @@ export function pageBodySize(lines: SpanLine[]): number {
 		}
 		const chars = Math.max(1, lineText(line).trim().length);
 		const bucket = Math.round(size * 2) / 2;
+		vote.add(size, chars);
 		weight.set(bucket, (weight.get(bucket) ?? 0) + chars);
 		lineCount.set(bucket, (lineCount.get(bucket) ?? 0) + 1);
 		total += chars;
@@ -300,7 +288,7 @@ export function pageBodySize(lines: SpanLine[]): number {
 			best = bucket;
 		}
 	}
-	return best;
+	return vote.at(best);
 }
 
 /** A small raised/lowered run is read beside its local base, not beside
@@ -610,6 +598,21 @@ export function groupIntoLines(items: SpanItem[], pageWidth = 612, pageHeight = 
 		}
 		else tail = undefined;
 	}
+	/**
+	 * Words run across the middle of a gap in the row above and in the row below, as close as lines of one paragraph
+	 * stand: a space in a justified line, however wide. Between columns, and between cells, the white goes on.
+	 */
+	const runAcross = (row: SpanItem[], before: SpanItem, after: SpanItem, size: number): boolean => {
+		const x = (before.rect[2] + after.rect[0]) / 2;
+		const covers = (it: SpanItem): boolean => it.rect[0] < x - size * 0.2 && it.rect[2] > x + size * 0.2 && Math.abs(fontSizeOf(it) - size) <= size * 0.08;
+		const beside = (r: SpanItem[] | undefined, above: boolean): boolean =>
+			!!r?.some(it => {
+				const gap = above ? it.rect[1] - before.rect[3] : before.rect[1] - it.rect[3];
+				return covers(it) && gap > -size * 0.4 && gap < size * 0.7;
+			});
+		const at = rows.indexOf(row);
+		return [1, 2, 3].some(k => beside(rows[at - k], true)) && [1, 2, 3].some(k => beside(rows[at + k], false));
+	};
 	const lines: SpanLine[] = [];
 	for (const row of rows) {
 		let rowTop = -Infinity;
@@ -626,6 +629,10 @@ export function groupIntoLines(items: SpanItem[], pageWidth = 612, pageHeight = 
 		const ended = (g: BandedGutter): boolean =>
 			!inChannelCore(g, rowMid) && reaching.some(o => o.x < g.x - 20 && inChannelCore(o, rowMid)) &&
 			reaching.some(o => o.x > g.x + 20 && inChannelCore(o, rowMid));
+		// Nor does the gutter of the text, reaching down between two of a list set in three columns, part words at a space
+		// much narrower than those (2699 p12).
+		const between = (g: BandedGutter): boolean =>
+			bandedActive && pageGutterXs.some(x => Math.abs(x - g.x) <= 3) && reaching.some(o => o.x < g.x - 20) && reaching.some(o => o.x > g.x + 20);
 		const rowGutters = reaching.filter(g => !ended(g));
 		// Where the page changes its columns on the way down, a gutter of the other pages holds for the rows that have it:
 		// two gutters of a three-column list stand on either side of the one between the columns of the text (2699 p12).
@@ -635,7 +642,12 @@ export function groupIntoLines(items: SpanItem[], pageWidth = 612, pageHeight = 
 		// from the page-wide gutters, a split must beat the row's own word
 		// spacing clearly.
 		const rowGaps = row.slice(1).map((it, i) => it.rect[0] - row[i]!.rect[2]).filter(g => g > 0).sort((a, b) => a - b);
+		const widest = Math.max(0, ...rowGaps);
+		/** Running text, not the cells of a table. */
+		const prose = (row.map(i => i.text).join(' ').match(/(?:^|\s)\p{Ll}{3,}(?=[\s,.]|$)/gu) ?? []).length >= 4;
 		const rowWordGap = referenceList && rowGaps.length >= 4 ? rowGaps[Math.floor(rowGaps.length / 2)]! : 0;
+		/** All the spaces of a justified line are stretched alike. */
+		const evenly = (gap: number): boolean => rowGaps.length >= 2 && gap <= rowGaps[Math.floor((rowGaps.length - 1) / 2)]! * 1.6;
 		const beatsWordGap = (g: BandedGutter, gap: number): boolean =>
 			rowWordGap === 0 || pageGutterXs.some(x => Math.abs(x - g.x) <= 20) || gap >= rowWordGap * 1.8;
 		let current: SpanItem[] = [];
@@ -660,6 +672,7 @@ export function groupIntoLines(items: SpanItem[], pageWidth = 612, pageHeight = 
 						rowGutters.some(g =>
 							crossesLineGutter(previous.rect[2], item.rect[0], g, slack, size) && beatsWordGap(g, gap)
 							&& (inChannelCore(g, rowMid) || gap >= size * 0.8)
+							&& (!between(g) || gap >= Math.min(size * 1.25, widest * 0.7))
 							// 校验 r24 (2795 p2): a channel only the banded vote sees, far from
 							// every page-wide gutter, splits at a column-sized gap, not a word gap
 							// (five sparse wide rows — a heading beside the other column — made a
@@ -688,7 +701,12 @@ export function groupIntoLines(items: SpanItem[], pageWidth = 612, pageHeight = 
 				// spans a page-wide gutter or clearly beats the row's spacing (5.0).
 				const spansPageGutter = pageGutterXs.some(x => previous.rect[2] <= x + slack && item.rect[0] >= x - slack);
 				const wideGap = gap > columnGapThreshold(size) && (rowWordGap === 0 || spansPageGutter || gap >= rowWordGap * 1.8);
-				if (crossesGutter || repeatedLocalGap || columnStart || wideGap) {
+				// What touches is one word: "67%" | ")" (3064 p7).
+				const touches = gap < size * 0.12;
+				if (
+					!touches && (crossesGutter || repeatedLocalGap || columnStart || wideGap) &&
+					(spansPageGutter || !((referenceList || prose) && evenly(gap) && runAcross(row, previous, item, size)))
+				) {
 					flush();
 				}
 			}
@@ -1127,6 +1145,8 @@ export function groupIntoParagraphs(
 			fontJump: size > 0 && next.fontSize > 0 &&
 				(Math.abs(next.fontSize - size) / Math.min(size, next.fontSize) >= FONT_JUMP_RATIO
 					|| Math.abs(next.fontSize - size) / Math.max(size, next.fontSize) >= 0.09 &&
+						// Not where the line goes on in the size it had: a heading in small capitals run into its text (2699 p5).
+						Math.abs(fontSizeOf(next.items[0]!) - size) > size * 0.03 &&
 						line.rect[2] < Math.max(margins.right, next.rect[2]) - size * 3 && /^\p{Lu}/u.test(lineText(next).trim())),
 			// 5.0 (校验 2877): one contact record per line — two consecutive
 			// lines that each carry an e-mail address are separate items.
@@ -1202,10 +1222,13 @@ export function closeSpacedLabel(text: string): string {
 	return /^(?:FIGURE|FIG|TABLE)$/.test(word) ? word + text.slice(m[0].length) : text;
 }
 
+/** 9 pt over 8.2 pt is a step (goenka2016 p1: 1.097); sizes are compared as they are, not to the half point. */
+const HEADING_STEP = 1.09;
+
 function classify(text: string, fontSize: number, bodySize: number, lineCount: number, lines: string[] = [], isTableLine = false, allBold = false): BlockType {
 	const label = closeSpacedLabel(text);
 	if (lineCount === 1 && !isTableLine && isSectionNameLine(text)) return 'heading';
-	if (FIGURE_OR_TABLE.test(label)) {
+	if (FIGURE_OR_TABLE.test(label) && !isMention(label)) {
 		return TABLE_LABEL.test(label) ? 'table' : 'caption';
 	}
 	const ratio = bodySize > 0 ? fontSize / bodySize : 1;
@@ -1229,7 +1252,7 @@ function classify(text: string, fontSize: number, bodySize: number, lineCount: n
 	// is a section heading, so it falls through to the heading test below. This is
 	// what keeps a page-foot numbered list from being read as a big heading while
 	// still recognising numbered section headings.
-	if ((looksLikeListStart(text) && /^[•▪◦‣·*–—-]\s/.test(text.trim())) || (isOrderedListStart(text) && ratio < 1.1)) {
+	if ((looksLikeListStart(text) && /^[•▪◦‣·*–—-]\s/.test(text.trim())) || (isOrderedListStart(text) && ratio < HEADING_STEP)) {
 		return 'list';
 	}
 	// Several entries set as one block: only the first marker is at the block's
@@ -1268,7 +1291,7 @@ function classify(text: string, fontSize: number, bodySize: number, lineCount: n
 	const proseContinuation = /^[a-z]/.test(text.trim()) || /[-,]$/.test(text.trim());
 	if (
 		lineCount <= 2 && text.length < 70
-		&& ((ratio >= 1.1 && !proseContinuation)
+		&& ((ratio >= HEADING_STEP && !proseContinuation)
 			|| isSectionNumberHeading(text)
 			|| /^(abstract|introduction|methods?|results|discussion|conclusions?|references|摘要|引言|方法|结果|讨论|结论)\s*$/i.test(text))
 	) {
@@ -2080,6 +2103,25 @@ export function buildBlocksFromSpans(items: SpanItem[], options: SpanBuildOption
 		columnBands.length
 	);
 	const stampColumn = (rect: Rect, isTableLine: boolean): number => bandedStamp && !isTableLine ? bandedStamp(rect) : columnOf(rect, columnBands, pageWidth);
+	/**
+	 * Text runs into the margin on a full page: its last two lines, begun as a paragraph of their own, were taken for a
+	 * running foot and stayed in English (3358 p3, 2721 p2). A foot stands apart from the text or is set in another
+	 * size. This one follows a line of its own size and column at the distance of a line.
+	 */
+	const goesWithText = (group: SpanLine[]): boolean => {
+		if (group.some(l => furnitureSet.has(l)) || !group.some(l => /\p{Ll}{3,}\s\p{Ll}/u.test(lineText(l)))) return false;
+		const words = group.reduce((n, l) => n + (lineText(l).match(/(?:^|\s)\p{Ll}{2,}/gu) ?? []).length, 0);
+		if (group.length > 1 && words >= 8 && Math.abs(group[0]!.fontSize - bodySize) <= bodySize * 0.05) return true;
+		const own = new Set(group);
+		return group.some(l =>
+			lines.some(o => {
+				if (own.has(o) || furnitureSet.has(o) || Math.abs(o.fontSize - l.fontSize) > l.fontSize * 0.05) return false;
+				const gap = Math.max(o.rect[1] - l.rect[3], l.rect[1] - o.rect[3]);
+				return gap > -l.fontSize * 0.4 && gap < l.fontSize * 0.7 && o.rect[2] - o.rect[0] >= l.fontSize * 12
+					&& Math.abs(o.rect[0] - l.rect[0]) <= l.fontSize * 2;
+			})
+		);
+	};
 	const blocks: SourceBlock[] = [];
 	let order = 0;
 	for (const p of [...merged, ...tableParas]) {
@@ -2126,8 +2168,9 @@ export function buildBlocksFromSpans(items: SpanItem[], options: SpanBuildOption
 			// 2.12.13:保留为 preserve('running-head') 而不是丢弃 —— 墨迹几何进遮挡物,摘要里看得见。
 			if (
 				isJournalFurniture(p.text, p.rect, options.pageHeight)
-				|| p.type !== 'title' && !((p.type === 'heading' || /^\d/.test(p.text.trim())) && isSectionHeadingName(p.text)) &&
-					isRunningHeadOrFoot(p.rect, options.pageHeight, p.group.length, p.text)
+				|| p.type !== 'title' && !isFigureOrTableCaption &&
+					!((p.type === 'heading' || /^\d/.test(p.text.trim())) && isSectionHeadingName(p.text)) &&
+					isRunningHeadOrFoot(p.rect, options.pageHeight, p.group.length, p.text) && !goesWithText(p.group as SpanLine[])
 			) {
 				keepReason = keepReason ?? 'running-head';
 			}

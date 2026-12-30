@@ -12,6 +12,7 @@
  * 输入是每页的 span(与 getTextContentItems 同形),不碰 DOM、不碰 Zotero。
  * 每个判断都带上逐页证据(`pages`),供诊断解释"为什么这页算 / 不算"。
  */
+import { SizeVote } from './sizeVote.js';
 import { groupIntoLines, groupIntoRows, lineText, type SpanItem, type SpanLine } from './spanBlockBuilder.js';
 import { detectGutters } from './paragraphHeuristics.js';
 import { YEAR, looksLikeBibliographicFragment, looksLikeReferencePage, startsReferenceEntry, startsUnnumberedEntry } from './referenceDetect.js';
@@ -76,6 +77,7 @@ export interface DocumentStyle {
 // spanBlockBuilder needs isFurnitureLine, and importing it from here made a
 // runtime import cycle (documentStyle ⇄ spanBlockBuilder).
 import { FURNITURE_X, FURNITURE_Y, furnitureKey, type FurnitureLine } from './furniture.js';
+import { scaleFurniture, scaleItems, scaleToBody } from './pageScale.js';
 export { furnitureKey, isFurnitureLine, type FurnitureLine } from './furniture.js';
 
 const REFERENCES_HEADING_LINE =
@@ -172,26 +174,27 @@ function evidenceFor(lines: string[]): PageEvidence {
 }
 
 function bodySizeOf(pages: StylePage[], skip: (pageIndex: number) => boolean = () => false): number {
-	const weight = new Map<number, number>();
-	for (const [pageIndex, page] of pages.entries()) {
-		if (skip(pageIndex)) continue;
-		for (const item of page.items) {
-			const size = Math.round((item.fontSize ?? 0) * 2) / 2;
-			if (size <= 0) continue;
-			weight.set(size, (weight.get(size) ?? 0) + item.text.replace(/\s+/g, '').length);
-		}
+	const vote = new SizeVote();
+	for (const [i, page] of pages.entries()) {
+		if (!skip(i)) { for (const item of page.items) vote.add(item.fontSize ?? 0, item.text.replace(/\s+/g, '').length); }
 	}
-	let best = 0, bestWeight = 0;
-	for (const [size, w] of weight) {
-		if (w > bestWeight || (w === bestWeight && size < best)) {
-			best = size;
-			bestWeight = w;
-		}
-	}
-	return best;
+	return vote.winner();
 }
 
 export function buildDocumentStyle(pages: StylePage[]): DocumentStyle {
+	const k = scaleToBody(bodySizeOf(pages));
+	if (k === 1) return styleOf(pages);
+	const style = styleOf(pages.map(p => ({ ...p, items: scaleItems(p.items, k), pageWidth: p.pageWidth * k, pageHeight: p.pageHeight * k })));
+	return {
+		...style,
+		bodyFontSize: style.bodyFontSize / k,
+		columnGutters: style.columnGutters.map(x => x / k),
+		paragraphIndent: style.paragraphIndent / k,
+		furniture: style.furniture.map(l => scaleFurniture(l, 1 / k))
+	};
+}
+
+function styleOf(pages: StylePage[]): DocumentStyle {
 	// One line grouping per page, shared by every statistic below.
 	const lineSets = pages.map(groupedLines);
 	const evidence = lineSets.map(ls => evidenceFor(ls.map(lineText).filter(t => t.trim())));

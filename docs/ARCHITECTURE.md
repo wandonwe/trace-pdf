@@ -36,6 +36,9 @@ in a minor version, with a line in the changelog.
 
 ## How a page is ordered
 
+`structureSpanPage` works on a page whose body text is 10 pt high (`structure/pageScale`): inside it, a distance in points
+means the same on every paper.
+
 `flowOrder` in `structure/pageFlow` is the only place that decides what is read after what: once for the lines, before
 paragraphs are made, and once for the finished blocks. It works on rectangles, type sizes and a few flags, in units of
 the type size, so it gives the same answer at any scale and for any order of input. Column numbers are not read for it.

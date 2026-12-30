@@ -38,7 +38,9 @@ test('dominantFontSize ignores a superscript that would move the mean', () => {
 });
 
 test('dominantFontSize buckets near-identical sizes together', () => {
-	assert.equal(dominantFontSize([9.96, 10.02, 9.98, 10.01, 16]), 10);
+	const size = dominantFontSize([9.96, 10.02, 9.98, 10.01, 16]);
+	assert.ok(Math.abs(size - 10) < 0.05, `${size}`);
+	assert.equal(dominantFontSize([9.2, 9.2, 9.4, 12]), 9.2, 'the size itself, not the half point');
 });
 
 test('dominantFontSize breaks ties toward the larger size', () => {

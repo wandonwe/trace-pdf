@@ -22,6 +22,7 @@
  * which rejoins a fragment that ends mid-sentence with the one that follows.
  */
 
+import { SizeVote } from './sizeVote.js';
 import { isReferenceTailLine, startsReferenceEntry } from './referenceDetect.js';
 import { endsMidSentence } from './metaFilter.js';
 
@@ -868,25 +869,9 @@ export function replacementFontSize(sizes: number[]): number {
 }
 
 export function dominantFontSize(sizes: number[]): number {
-	const usable = sizes.filter(s => Number.isFinite(s) && s > 0);
-	if (!usable.length) {
-		return 0;
-	}
-	const counts = new Map<number, number>();
-	for (const size of usable) {
-		const bucket = Math.round(size * 2) / 2;
-		counts.set(bucket, (counts.get(bucket) ?? 0) + 1);
-	}
-	let best = 0;
-	let bestCount = -1;
-	for (const [bucket, count] of counts) {
-		// Ties go to the larger size: body text beats a run of subscripts.
-		if (count > bestCount || (count === bestCount && bucket > best)) {
-			best = bucket;
-			bestCount = count;
-		}
-	}
-	return best;
+	const vote = new SizeVote();
+	for (const size of sizes) vote.add(size);
+	return vote.winner();
 }
 
 /**

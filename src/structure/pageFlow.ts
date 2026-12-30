@@ -26,7 +26,9 @@
  *   6. a page may hold two settings, one under the other, with nothing between
  *      them but white: text in two columns, then references in three. The upper
  *      one is read to its end first;
- *   7. running heads and feet order nothing: they come first and last.
+ *   7. running heads and feet order nothing: they come first and last;
+ *   8. text in two columns, a figure across both, two columns again: geometry does not
+ *      tell whether the columns go on past the figure. The sentences do.
  *
  * The lines of a page are put in order by the same rules before they are made
  * into paragraphs, and the blocks once more when the page is finished.
@@ -205,6 +207,52 @@ function settings(units: readonly FlowUnit[]): [number[], number[]] | undefined 
 	return undefined;
 }
 
+/**
+ * How often one unit after the other breaks a sentence (ends in the middle of one before a capital, or the reverse), and
+ * how often it carries one on.
+ */
+function sentences(units: readonly FlowUnit[], order: readonly number[]): { broken: number; whole: number } {
+	let broken = 0, whole = 0;
+	for (let k = 1; k < order.length; k++) {
+		const a = units[order[k - 1]!]!, b = units[order[k]!]!;
+		if (a.chars >= 20 && b.chars >= 20 && Math.abs(a.size - b.size) <= a.size * 0.08) {
+			if (!!a.open !== !!b.midway) broken++;
+			else if (a.open) whole++;
+		}
+	}
+	return { broken, whole };
+}
+
+/**
+ * Rule 8: text in two columns, a figure across both, text in two columns again. Some journals read the columns past the
+ * figure, others read what is above it first, and nothing in the geometry tells which. The sentences do (3098 p5: "…to
+ * iodine dose as the" goes on at the top of the next column): of the two orders the one that breaks fewer is taken, if
+ * it carries one on that the plain one does not. Fewer breaks alone prove nothing: "…for all disagreements," | "RLLs
+ * resulted" is one sentence with a capital in it, and setting a caption between hides it (3386 p6).
+ */
+function acrossWhite(units: readonly FlowUnit[], plain: readonly number[]): number[] | undefined {
+	if (units.length < 4) return undefined; // two columns above, two below
+	const by = units.map((_, i) => i).sort((i, j) => units[j]!.rect[3] - units[i]!.rect[3]);
+	const area = union(units.map(u => u.rect))!, width = area[2] - area[0], hair = hairOf(units);
+	const before = sentences(units, plain);
+	if (!before.broken) return undefined;
+	let floor = Infinity, best: number[] | undefined, least = before.broken;
+	for (let k = 1; k < by.length; k++) {
+		floor = Math.min(floor, units[by[k - 1]!]!.rect[1]);
+		const u = units[by[k]!]!;
+		if (floor - u.rect[3] < Math.max(hair * 8, u.size * 1.6)) continue;
+		const parts = [by.slice(0, k), by.slice(k)];
+		if (parts.some(p => columnCount(p.map(i => units[i]!), width, hair) < 2)) continue;
+		const order = parts.flatMap(part => flowOrder(part.map(i => units[i]!)).map(i => part[i]!));
+		const { broken, whole } = sentences(units, order);
+		if (broken < least && whole > before.whole) {
+			least = broken;
+			best = order;
+		}
+	}
+	return best;
+}
+
 /** The settings of a page from the top down, each as the positions of its units: one, on nearly every page. */
 export function pageSettings(units: readonly FlowUnit[]): number[][] {
 	const text = units.flatMap((u, i) => (u.furniture ? [] : [i]));
@@ -255,6 +303,11 @@ export function linePieces(units: readonly FlowUnit[]): Array<[number, number]> 
 
 /** Positions of `units` in reading order. */
 export function flowOrder(units: readonly FlowUnit[]): number[] {
+	const plain = plainOrder(units);
+	return acrossWhite(units, plain) ?? plain;
+}
+
+function plainOrder(units: readonly FlowUnit[]): number[] {
 	const all = units.map((_, i) => i);
 	const text = all.filter(i => !units[i]!.furniture);
 	if (!text.length) return all;

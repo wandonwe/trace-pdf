@@ -122,7 +122,7 @@ export function canMerge(a: SourceBlock, b: SourceBlock, obstacles: Rect[] = [])
 		return false;
 	}
 	// A smaller jump is one too where a new sentence begins with it: a list of authors, then the abstract (2721 p1).
-	if (fa > 0 && fb > 0 && Math.abs(fa - fb) > Math.max(fa, fb) * 0.09 && /^\p{Lu}/u.test(b.sourceText.trim()) && !endsHyphenated(a.sourceText)) {
+	if (fa > 0 && fb > 0 && Math.abs(fa - fb) > Math.max(fa, fb) * 0.05 && /^\p{Lu}/u.test(b.sourceText.trim()) && !endsHyphenated(a.sourceText)) {
 		return false;
 	}
 	if ((a.sourceText.length + b.sourceText.length) > MAX_REGION_CHARS) {
