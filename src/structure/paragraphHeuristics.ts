@@ -550,7 +550,31 @@ export function detectGuttersBanded(rows: Rect[][], pageWidth: number): BandedGu
 		}
 	}
 	flush();
-	return result;
+	return oneGutterPerColumn(result, wide, STEP);
+}
+
+/**
+ * Between two gutters stands a column. The ragged end of a column — headings,
+ * short lines, a list of declarations — leaves white of its own before the real
+ * gutter, and over a few rows that white passed for a second one (3276 p4: 271
+ * beside 297). Every block that reached into it then counted as "full width",
+ * and the two columns were read in turn. Where most rows that leave the
+ * shorter one open hold nothing up to the other, they are one: the longer stays.
+ */
+function oneGutterPerColumn(gutters: BandedGutter[], rows: { top: number; bottom: number; gap: boolean[] }[], step: number): BandedGutter[] {
+	const out = [...gutters].sort((a, b) => a.x - b.x);
+	for (let i = 0; i + 1 < out.length;) {
+		const a = out[i]!, b = out[i + 1]!, from = Math.floor(a.x / step), to = Math.floor(b.x / step);
+		const short = a.top - a.bottom > b.top - b.bottom ? b : a, at = short === a ? from : to;
+		const open = rows.filter(r => r.bottom >= short.bottom - 1 && r.top <= short.top + 1 && r.gap[at]);
+		const empty = open.filter(r => {
+			for (let k = from; k <= to; k++) if (!r.gap[k]) return false;
+			return true;
+		}).length;
+		if (empty > open.length / 2) out.splice(short === a ? i : i + 1, 1);
+		else i++;
+	}
+	return out;
 }
 
 /**
@@ -932,10 +956,11 @@ export function isOrderedListStart(text: string): boolean {
 
 /**
  * A multi-level section number that introduces a heading: "1.1 Methods",
- * "4.6.1 Results". Single "1." is a list item, handled above.
+ * "4.6.1 Results", "2.1. Local resolution". Single "1." is a list item, handled above;
+ * "2.5 mm slices", "0.6 mGy", "3.0 T" are measures, and wrap to the start of a line.
  */
 export function isSectionNumberHeading(text: string): boolean {
-	return /^\d+(\.\d+)+\s+\S/.test(text.trim());
+	return /^[1-9]\d?(?:\.\d{1,2})+\.?\s+(?!(?:SD|SE|CI|HU|IU|Gy|Hz)\b)(?:\p{Lu}[\p{L}’'-]+|A\s|\p{Lo})/u.test(text.trim());
 }
 
 /**

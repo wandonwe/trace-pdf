@@ -775,15 +775,21 @@
 		"text": "Note.—Asurip ibufuseni uragadimu, data a"
 	},
 	{
-		"type": "table",
+		"type": "list",
 		"column": 0,
 		"readingIndex": 87,
+		"text": "* Data are iface ± UNa. † Data in godude"
+	},
+	{
+		"type": "table",
+		"column": 0,
+		"readingIndex": 88,
 		"text": "Table 3: Ubosicut Cagira Ugufitecateriru"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 88,
+		"readingIndex": 89,
 		"tableRow": 0,
 		"tableCol": 1,
 		"mode": "translate",
@@ -792,7 +798,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 89,
+		"readingIndex": 90,
 		"tableRow": 0,
 		"tableCol": 2,
 		"mode": "translate",
@@ -801,7 +807,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 90,
+		"readingIndex": 91,
 		"tableRow": 1,
 		"tableCol": 0,
 		"mode": "translate",
@@ -810,7 +816,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 91,
+		"readingIndex": 92,
 		"tableRow": 1,
 		"tableCol": 1,
 		"mode": "translate",
@@ -819,7 +825,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 92,
+		"readingIndex": 93,
 		"tableRow": 1,
 		"tableCol": 2,
 		"mode": "translate",
@@ -828,7 +834,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 93,
+		"readingIndex": 94,
 		"tableRow": 1,
 		"tableCol": 4,
 		"mode": "translate",
@@ -837,7 +843,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 94,
+		"readingIndex": 95,
 		"tableRow": 2,
 		"tableCol": 0,
 		"mode": "translate",
@@ -846,7 +852,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 95,
+		"readingIndex": 96,
 		"tableRow": 2,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -855,7 +861,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 96,
+		"readingIndex": 97,
 		"tableRow": 3,
 		"tableCol": 0,
 		"mode": "translate",
@@ -864,7 +870,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 97,
+		"readingIndex": 98,
 		"tableRow": 3,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -873,7 +879,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 98,
+		"readingIndex": 99,
 		"tableRow": 3,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -882,7 +888,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 99,
+		"readingIndex": 100,
 		"tableRow": 3,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -891,7 +897,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 100,
+		"readingIndex": 101,
 		"tableRow": 4,
 		"tableCol": 0,
 		"mode": "translate",
@@ -900,7 +906,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 101,
+		"readingIndex": 102,
 		"tableRow": 4,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -909,7 +915,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 102,
+		"readingIndex": 103,
 		"tableRow": 4,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -918,7 +924,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 103,
+		"readingIndex": 104,
 		"tableRow": 4,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -927,7 +933,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 104,
+		"readingIndex": 105,
 		"tableRow": 5,
 		"tableCol": 0,
 		"mode": "translate",
@@ -936,7 +942,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 105,
+		"readingIndex": 106,
 		"tableRow": 5,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -945,7 +951,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 106,
+		"readingIndex": 107,
 		"tableRow": 5,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -954,7 +960,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 107,
+		"readingIndex": 108,
 		"tableRow": 5,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -963,7 +969,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 108,
+		"readingIndex": 109,
 		"tableRow": 6,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -972,7 +978,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 109,
+		"readingIndex": 110,
 		"tableRow": 6,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -981,7 +987,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 110,
+		"readingIndex": 111,
 		"tableRow": 6,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -990,7 +996,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 111,
+		"readingIndex": 112,
 		"tableRow": 6,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -999,7 +1005,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 112,
+		"readingIndex": 113,
 		"tableRow": 7,
 		"tableCol": 0,
 		"mode": "preserve",
@@ -1008,7 +1014,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 113,
+		"readingIndex": 114,
 		"tableRow": 7,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1017,7 +1023,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 114,
+		"readingIndex": 115,
 		"tableRow": 7,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1026,7 +1032,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 115,
+		"readingIndex": 116,
 		"tableRow": 7,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1035,7 +1041,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 116,
+		"readingIndex": 117,
 		"tableRow": 8,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1044,7 +1050,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 117,
+		"readingIndex": 118,
 		"tableRow": 9,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1053,7 +1059,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 118,
+		"readingIndex": 119,
 		"tableRow": 9,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1062,7 +1068,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 119,
+		"readingIndex": 120,
 		"tableRow": 9,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1071,7 +1077,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 120,
+		"readingIndex": 121,
 		"tableRow": 9,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1080,7 +1086,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 121,
+		"readingIndex": 122,
 		"tableRow": 10,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1089,7 +1095,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 122,
+		"readingIndex": 123,
 		"tableRow": 10,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1098,7 +1104,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 123,
+		"readingIndex": 124,
 		"tableRow": 10,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1107,7 +1113,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 124,
+		"readingIndex": 125,
 		"tableRow": 10,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1116,7 +1122,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 125,
+		"readingIndex": 126,
 		"tableRow": 11,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1125,7 +1131,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 126,
+		"readingIndex": 127,
 		"tableRow": 11,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1134,7 +1140,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 127,
+		"readingIndex": 128,
 		"tableRow": 11,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1143,7 +1149,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 128,
+		"readingIndex": 129,
 		"tableRow": 11,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1152,7 +1158,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 129,
+		"readingIndex": 130,
 		"tableRow": 12,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1161,7 +1167,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 130,
+		"readingIndex": 131,
 		"tableRow": 12,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1170,7 +1176,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 131,
+		"readingIndex": 132,
 		"tableRow": 12,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1179,7 +1185,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 132,
+		"readingIndex": 133,
 		"tableRow": 12,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1188,7 +1194,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 133,
+		"readingIndex": 134,
 		"tableRow": 13,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1197,7 +1203,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 134,
+		"readingIndex": 135,
 		"tableRow": 13,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1206,7 +1212,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 135,
+		"readingIndex": 136,
 		"tableRow": 13,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1215,7 +1221,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 136,
+		"readingIndex": 137,
 		"tableRow": 13,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1224,7 +1230,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 137,
+		"readingIndex": 138,
 		"tableRow": 14,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1233,7 +1239,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 138,
+		"readingIndex": 139,
 		"tableRow": 14,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1242,7 +1248,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 139,
+		"readingIndex": 140,
 		"tableRow": 14,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1251,7 +1257,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 140,
+		"readingIndex": 141,
 		"tableRow": 14,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1260,7 +1266,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 141,
+		"readingIndex": 142,
 		"tableRow": 15,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1269,7 +1275,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 142,
+		"readingIndex": 143,
 		"tableRow": 15,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1278,7 +1284,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 143,
+		"readingIndex": 144,
 		"tableRow": 15,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1287,7 +1293,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 144,
+		"readingIndex": 145,
 		"tableRow": 15,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1296,7 +1302,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 145,
+		"readingIndex": 146,
 		"tableRow": 16,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1305,7 +1311,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 146,
+		"readingIndex": 147,
 		"tableRow": 17,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1314,7 +1320,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 147,
+		"readingIndex": 148,
 		"tableRow": 17,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1323,7 +1329,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 148,
+		"readingIndex": 149,
 		"tableRow": 17,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1332,7 +1338,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 149,
+		"readingIndex": 150,
 		"tableRow": 17,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1341,7 +1347,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 150,
+		"readingIndex": 151,
 		"tableRow": 18,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1350,7 +1356,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 151,
+		"readingIndex": 152,
 		"tableRow": 18,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1359,7 +1365,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 152,
+		"readingIndex": 153,
 		"tableRow": 18,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1368,7 +1374,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 153,
+		"readingIndex": 154,
 		"tableRow": 18,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1377,7 +1383,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 154,
+		"readingIndex": 155,
 		"tableRow": 19,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1386,7 +1392,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 155,
+		"readingIndex": 156,
 		"tableRow": 19,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1395,7 +1401,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 156,
+		"readingIndex": 157,
 		"tableRow": 19,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1404,7 +1410,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 157,
+		"readingIndex": 158,
 		"tableRow": 19,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1413,7 +1419,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 158,
+		"readingIndex": 159,
 		"tableRow": 20,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1422,7 +1428,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 159,
+		"readingIndex": 160,
 		"tableRow": 20,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1431,7 +1437,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 160,
+		"readingIndex": 161,
 		"tableRow": 20,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1440,7 +1446,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 161,
+		"readingIndex": 162,
 		"tableRow": 20,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1449,7 +1455,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 162,
+		"readingIndex": 163,
 		"tableRow": 21,
 		"tableCol": 0,
 		"mode": "translate",
@@ -1458,7 +1464,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 163,
+		"readingIndex": 164,
 		"tableRow": 21,
 		"tableCol": 1,
 		"mode": "preserve",
@@ -1467,7 +1473,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 164,
+		"readingIndex": 165,
 		"tableRow": 21,
 		"tableCol": 2,
 		"mode": "preserve",
@@ -1476,7 +1482,7 @@
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 165,
+		"readingIndex": 166,
 		"tableRow": 21,
 		"tableCol": 4,
 		"mode": "preserve",
@@ -1485,7 +1491,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 166,
+		"readingIndex": 167,
 		"tableRow": 0,
 		"tableCol": 3,
 		"mode": "translate",
@@ -1494,7 +1500,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 167,
+		"readingIndex": 168,
 		"tableRow": 1,
 		"tableCol": 3,
 		"mode": "translate",
@@ -1503,7 +1509,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 168,
+		"readingIndex": 169,
 		"tableRow": 3,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1512,7 +1518,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 169,
+		"readingIndex": 170,
 		"tableRow": 4,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1521,7 +1527,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 170,
+		"readingIndex": 171,
 		"tableRow": 5,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1530,7 +1536,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 171,
+		"readingIndex": 172,
 		"tableRow": 6,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1539,7 +1545,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 172,
+		"readingIndex": 173,
 		"tableRow": 7,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1548,7 +1554,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 173,
+		"readingIndex": 174,
 		"tableRow": 9,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1557,7 +1563,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 174,
+		"readingIndex": 175,
 		"tableRow": 10,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1566,7 +1572,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 175,
+		"readingIndex": 176,
 		"tableRow": 11,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1575,7 +1581,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 176,
+		"readingIndex": 177,
 		"tableRow": 12,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1584,7 +1590,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 177,
+		"readingIndex": 178,
 		"tableRow": 13,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1593,7 +1599,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 178,
+		"readingIndex": 179,
 		"tableRow": 14,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1602,7 +1608,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 179,
+		"readingIndex": 180,
 		"tableRow": 15,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1611,7 +1617,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 180,
+		"readingIndex": 181,
 		"tableRow": 17,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1620,7 +1626,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 181,
+		"readingIndex": 182,
 		"tableRow": 18,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1629,7 +1635,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 182,
+		"readingIndex": 183,
 		"tableRow": 19,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1638,7 +1644,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 183,
+		"readingIndex": 184,
 		"tableRow": 20,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1647,7 +1653,7 @@
 	{
 		"type": "paragraph",
 		"column": 1,
-		"readingIndex": 184,
+		"readingIndex": 185,
 		"tableRow": 21,
 		"tableCol": 3,
 		"mode": "preserve",
@@ -1656,19 +1662,19 @@
 	{
 		"type": "paragraph",
 		"column": -1,
-		"readingIndex": 185,
+		"readingIndex": 186,
 		"text": "Note.—Asurip ibufuseni uragadimu, data a"
 	},
 	{
 		"type": "list",
 		"column": 0,
-		"readingIndex": 186,
+		"readingIndex": 187,
 		"text": "* Fupatan are nodecep, with ESEg in godu"
 	},
 	{
 		"type": "paragraph",
 		"column": 0,
-		"readingIndex": 187,
+		"readingIndex": 188,
 		"mode": "preserve",
 		"text": "Radiology: Volume 307: Number 2—April 20"
 	}

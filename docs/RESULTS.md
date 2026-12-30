@@ -1,5 +1,51 @@
 # Measured results
 
+## Unreleased, against 1.0.0
+
+Same machine, papers and extracted runs. 2026-12-30.
+
+| | dev 1.0.0 | dev now | totals only 1.0.0 | totals only now |
+| --- | --- | --- | --- | --- |
+| Block F1 | 90.1 | **94.2** | 94.3 | 94.3 |
+| Block F1, by characters | 91.6 | **94.8** | 91.0 | 91.1 |
+| Exact blocks | 89.3 | 90.1 | 88.4 | 87.5 |
+| Boundary F1 | 91.6 | **94.8** | 94.8 | 95.0 |
+| Type macro-F1 | 65.8 | 66.2 | 70.8 | 69.7 |
+| Links between fragments F1 | 80.0 | **85.6** | 78.0 | 77.9 |
+| Table recall / precision | 86.8 / 62.3 | 89.5 / 65.4 | 84.6 / 62.9 | 84.6 / 62.9 |
+| Reading order τ, text | 0.815 | 0.838 | 0.899 | 0.884 |
+| Reading order τ, cells | 0.873 | 0.933 | 0.757 | 0.857 |
+| Ownership | 89.6 | 93.1 | 88.7 | 88.9 |
+
+**The gain on the dev pages does not show on the validation pages**, whose scores stand where they stood; exact blocks,
+types and the order of text are a point lower there, inside the uncertainty. The rules were found on dev pages, so the
+truth for a new paper lies nearer the right-hand columns. Those pages were scored four times during the work, as
+totals. No rule was chosen by them; the first score, no better than before, was the reason to go through changed
+open pages once more. No page of a validation paper was looked at.
+
+Signs of a wrong division that need no annotation, over all 1,733 pages:
+
+| | open papers, 1.0.0 → now | validation papers, 1.0.0 → now |
+| --- | --- | --- |
+| Paragraph that begins in small letters after a full stop | 547 → 243 | 83 → 67 |
+| Paragraph that ends in mid-sentence before a capital | 514 → 470 | 212 → 203 |
+| Numbers of references going backwards | 30 → 1 | 50 → 47 |
+
+763 of 1,733 pages are divided differently, 504 of them in the mathematics textbook. Outside it, 120 are open
+pages. About 100 changed open pages, some of the book among them, were gone through by eye: text under a figure or a table that had been cut into a block a line, and
+entries of references cut or run together, make up most of it.
+
+Same page, other size or other order of input (698 pages, papers of up to 100 pages): divided alike for 91 % of pages at 1.25 and 0.8 times the size (1.0.0: 91 %),
+99.4 % with the runs shuffled (99.3 %). Thresholds near a tie decide the rest.
+
+Speed, 311 pages, three alternating runs: median 14.0 ms (12.8), sum 4 % more.
+
+Known, and left: aligned equations and axes of plots are still taken for tables; labels inside figures are not told from
+text; in lists of terms and in cells the type of a block is often wrong. In the dev annotations, 2609 p8 marks a table
+among references and 3276 p3, 3285 p3 hold an order that looks like a slip; they were not changed.
+
+# 1.0.0
+
 1.0.0 against the code it was cut out of (PaperMirror `e47a89b`), on the same machine, the same papers and the same
 extracted runs. 2026-12-28, Node 22, two shared cores.
 

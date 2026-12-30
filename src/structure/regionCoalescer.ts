@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { FIGURE_OR_TABLE } from './captionLabel.js';
 import { isLeaderLine } from './lineCues.js';
 import { semanticBoundary } from './semanticBoundary.js';
 /**
@@ -47,9 +48,6 @@ function isBodyBlock(block: SourceBlock): boolean {
 }
 /** "Name, address@host.tld" and nothing else. */
 const CONTACT_RECORD_RE = /^[\p{L}][\p{L} .'’-]{1,60},\s*[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}$/u;
-
-/** A caption fragment must not be the START of a different figure/table. */
-const FIGURE_LABEL_RE = /^(figure|fig\.?|table|图|表|圖)\s*\d+/i;
 
 function unionRect(rects: Rect[]): Rect {
 	let x1 = Infinity;
@@ -121,6 +119,10 @@ export function canMerge(a: SourceBlock, b: SourceBlock, obstacles: Rect[] = [])
 	const fa = a.fontSize ?? 0;
 	const fb = b.fontSize ?? 0;
 	if (fa > 0 && fb > 0 && Math.abs(fa - fb) > Math.max(fa, fb) * 0.16) {
+		return false;
+	}
+	// A smaller jump is one too where a new sentence begins with it: a list of authors, then the abstract (2721 p1).
+	if (fa > 0 && fb > 0 && Math.abs(fa - fb) > Math.max(fa, fb) * 0.09 && /^\p{Lu}/u.test(b.sourceText.trim()) && !endsHyphenated(a.sourceText)) {
 		return false;
 	}
 	if ((a.sourceText.length + b.sourceText.length) > MAX_REGION_CHARS) {
@@ -390,7 +392,7 @@ export function canMergeCaption(host: SourceBlock, next: SourceBlock, obstacles:
 		return false;
 	}
 	// "Figure 7:" 是下一张图的题注,不是这张的续行。
-	if (FIGURE_LABEL_RE.test(next.sourceText.trim())) {
+	if (FIGURE_OR_TABLE.test(next.sourceText.trim())) {
 		return false;
 	}
 	// 列戳同样是权威的(与 canMerge 一致): 只在两侧都有真列号时才否决。

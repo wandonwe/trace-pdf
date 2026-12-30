@@ -67,6 +67,15 @@ No code, but the idea was seen there first and is acknowledged with thanks:
 - [Read Frog](https://github.com/mengxi-ream/read-frog) (GPL-3.0): explaining a selected sentence; a list of ready-made services.
 - The vendors' API references for `translate/providers`.
 
+- T. M. Breuel, *High Performance Document Layout Analysis* (2003): the two relations between text lines, "above" and "left of
+  with nothing across between them", and sorting by them. `structure/pageFlow` was written from that description; the other
+  rules there, and all its constants, come from pages looked at here.
+
+## New after 1.0.0
+
+Written in this repository for it, no counterpart in PaperMirror: `structure/pageFlow.ts`, `structure/runningText.ts`,
+`structure/columnStamps.ts`, `structure/captionLabel.ts`.
+
 ## Not certain
 
 - Large parts were written with AI models. No match with other projects was found beyond those above, but absence of a match is

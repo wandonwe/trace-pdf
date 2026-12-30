@@ -21,6 +21,8 @@
  * Pure geometry over plain boxes — fully unit-testable.
  */
 
+import { TABLE_CAPTION, TABLE_NUMBER } from './captionLabel.js';
+
 export interface GuardItem {
 	id: string;
 	text: string;
@@ -148,10 +150,10 @@ export function looksTabularSeed(text: string): boolean {
  */
 export function isTableCaptionAnchor(text: string, type?: string): boolean {
 	const t = text.trim();
-	if (/^(table|表)\s*(\d+|[IVXLC]+)\s*[.:：]/i.test(t)) {
+	if (TABLE_CAPTION.test(t)) {
 		return true;
 	}
-	return type === 'table' && /^(table|表)\s*(\d+|[IVXLC]+)\b/i.test(t) && t.length <= 160;
+	return type === 'table' && TABLE_NUMBER.test(t) && t.length <= 160;
 }
 
 /**
@@ -355,7 +357,9 @@ function containedRatio(box: GuardItem['box'], region: TableRegion): number {
 export function detectTableRegions(
 	items: GuardItem[],
 	emPx: number,
-	obstacles: GuardItem['box'][] = []
+	obstacles: GuardItem['box'][] = [],
+	/** First lines of paragraphs that are known to be text: a table without numbers ends above the first of them. */
+	paragraphs: GuardItem['box'][] = []
 ): { excluded: Set<string>; regions: TableRegion[]; textRegions: TableRegion[] } {
 	const em = Math.max(6, emPx);
 	// Two separately numbered tables in distinct columns are independent even
@@ -373,8 +377,8 @@ export function detectTableRegions(
 		if (gap === undefined) continue;
 		const left = items.filter(i => i.box.left + i.box.width <= gap), right = items.filter(i => i.box.left >= gap);
 		if (left.filter(i => looksTabularSeed(i.text)).length < 4 || right.filter(i => looksTabularSeed(i.text)).length < 4) continue;
-		const l = detectTableRegions(left.map(i => ({ ...i, column: 0 })), emPx, obstacles),
-			r = detectTableRegions(right.map(i => ({ ...i, column: 0 })), emPx, obstacles);
+		const l = detectTableRegions(left.map(i => ({ ...i, column: 0 })), emPx, obstacles, paragraphs),
+			r = detectTableRegions(right.map(i => ({ ...i, column: 0 })), emPx, obstacles, paragraphs);
 		return { excluded: new Set([...l.excluded, ...r.excluded]), regions: [...l.regions, ...r.regions], textRegions: [...l.textRegions, ...r.textRegions] };
 	}
 
@@ -719,28 +723,53 @@ export function detectTableRegions(
 		const hardWall = Math.min(
 			Infinity,
 			...anchors.filter(a => a !== cap && a.box.top > capBottom).map(a => a.box.top),
-			...regions.filter(r => r.top > capBottom).map(r => r.top)
+			...regions.filter(r => r.top > capBottom).map(r => r.top),
+			...paragraphs.filter(p => p.top > capBottom && hOverlaps(cap.box, p, 0)).map(p => p.top - em * 0.5)
 		);
-		let zone: TableRegion = { ...cap.box };
-		const members: GuardItem[] = [];
 		const below = items.filter(i => i.id !== cap.id && !excluded.has(i.id) && !isTableCaptionAnchor(i.text, i.type)).filter(i =>
 			i.box.top >= capBottom - em * 0.5 && i.box.top < hardWall
 		).sort((a, b) => a.box.top - b.box.top);
-		for (const it of below) {
-			if (vGap(zone, it.box) > em * 2.8 || !hOverlaps(zone, it.box, em * 2.5)) {
-				continue;
+		let zone: TableRegion = { ...cap.box };
+		let members: GuardItem[] = [];
+		const sweep = (from: TableRegion): void => {
+			zone = { ...from };
+			members = [];
+			for (const it of below) {
+				if (vGap(zone, it.box) > em * 2.8 || !hOverlaps(zone, it.box, em * 2.5)) {
+					continue;
+				}
+				const proseWords = (it.text.match(/[A-Za-z一-鿿]{2,}/g) ?? []).length;
+				// 墙: 全宽长散文行 (正文段落),或表尾脚注 ("Note.— CNR = …"/"注:") ——
+				// 脚注逐【行】进扫掠时每行词数常不足长散文阈值 (radiology2023-p11
+				// 实证: "Note.CNR = contrast-to-noise ratio, FDA = …" 只有 ~10 词),
+				// 全宽的它一旦入格,列带推断整个被焊死,按标记词单独判墙。
+				const isFootnote = /^(note|notes)\s*[.:—–-]/i.test(it.text.trim()) || /^注[.:：]/.test(it.text.trim());
+				// A paragraph that starts level with nothing is the text under the table (3064 p8), however narrow its column.
+				const paragraph = it.box.height >= em * 6 && it.box.width >= em * 14 && (it.text.match(/(?:^|\s)[a-z]{2,}/g) ?? []).length >= 20
+					&& !below.some(o => o !== it && o.box.height < em * 6 && Math.abs(o.box.top - it.box.top) <= em * 0.35);
+				if (paragraph || isFootnote || (it.box.width >= zone.width * 0.7 && proseWords >= 15)) {
+					break;
+				}
+				members.push(it);
+				zone = grow(zone, it.box);
 			}
-			const proseWords = (it.text.match(/[A-Za-z一-鿿]{2,}/g) ?? []).length;
-			// 墙: 全宽长散文行 (正文段落),或表尾脚注 ("Note.— CNR = …"/"注:") ——
-			// 脚注逐【行】进扫掠时每行词数常不足长散文阈值 (radiology2023-p11
-			// 实证: "Note.CNR = contrast-to-noise ratio, FDA = …" 只有 ~10 词),
-			// 全宽的它一旦入格,列带推断整个被焊死,按标记词单独判墙。
-			const isFootnote = /^(note|notes)\s*[.:—–-]/i.test(it.text.trim()) || /^注[.:：]/.test(it.text.trim());
-			if (isFootnote || (it.box.width >= zone.width * 0.7 && proseWords >= 15)) {
-				break;
-			}
-			members.push(it);
-			zone = grow(zone, it.box);
+		};
+		sweep(zone);
+		// The caption may be narrower than its table (3064 p8: a third column 38pt beyond it). A column whose lines stand
+		// level with most lines of the first column belongs to the table; text set beside it has a leading of its own.
+		for (let pass = 0; pass < 4; pass++) {
+			const firstLeft = Math.min(...members.map(m => m.box.left));
+			const labels = members.filter(m => m.box.left - firstLeft <= em * 1.2);
+			if (labels.length < 4) break;
+			const foot = zone.top + zone.height;
+			const beyond = below.filter(o =>
+				o.box.left > zone.left + zone.width + em * 2.5 - 1 && o.box.left - (zone.left + zone.width) <= em * 8 && o.box.top < foot
+			);
+			const edge = Math.min(...beyond.map(o => o.box.left));
+			const column = beyond.filter(o => o.box.left - edge <= em * 1.2);
+			const level = labels.filter(l => column.some(o => Math.abs(o.box.top - l.box.top) <= em * 0.12)).length;
+			if (level < labels.length * 0.6 || level < 4) break;
+			sweep({ ...cap.box, width: Math.max(...column.map(o => o.box.left + o.box.width)) - cap.box.left });
 		}
 		if (members.length < 6 || !textGridValid(members, em)) {
 			continue;

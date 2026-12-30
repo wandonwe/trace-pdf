@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+
+/** The heading over a list of references, letters spaced out ("R E F E R E N C E S") or not. */
+export const REFERENCES_HEADINGS = /^(r\s*e\s*f\s*e\s*r\s*e\s*n\s*c\s*e\s*s|bibliography|literature\s+cited|参考文献|參考文獻|引用文献)\s*$/i;
 /**
  * 参考文献续页识别 (5.0, 联网校验 3384 p10 / 3132 p13)。
  *
@@ -127,4 +130,27 @@ export function looksLikeIndexPage(lines: string[]): boolean {
 /** A wrapped index line that holds only locators ("517–519, 546, 573,"). */
 export function isIndexLocatorLine(text: string): boolean {
 	return INDEX_WRAP.test(text);
+}
+
+/**
+ * The lines of the reference list that starts under a heading on this page, given the page's lines in reading order;
+ * undefined when what follows the heading is no list of entries. A page may hold body text above or beside its list,
+ * and only this list is one: its entries are no table, and the text around it is no reference. The list is in one
+ * size of type, begins at its first entry and ends where a table or a figure is announced or another heading stands.
+ */
+export function referenceListLines(texts: readonly string[], sizes: readonly number[], heading: number): Set<number> | undefined {
+	const start = (i: number): boolean => startsReferenceEntry(texts[i]!) || startsUnnumberedEntry(texts[i]!);
+	const starts = texts.flatMap((_, i) => (i > heading && start(i) ? [i] : []));
+	if (starts.length < 3) return undefined;
+	const size = starts.map(i => sizes[i]!).sort((a, b) => a - b)[starts.length >> 1]!;
+	const list = new Set<number>();
+	let years = 0;
+	for (let i = starts[0]!; i < texts.length; i++) {
+		if (/^\s*(?:table|fig(?:ure|\.)?|表|图|圖)\s*\d/i.test(texts[i]!)) break;
+		if (Math.abs(sizes[i]! - size) > size * 0.08) continue;
+		list.add(i);
+		if (YEAR.test(texts[i]!)) years++;
+	}
+	const inside = starts.filter(i => list.has(i)).length;
+	return inside >= 3 && years >= inside * 0.6 && inside >= list.size * 0.12 ? list : undefined;
 }
