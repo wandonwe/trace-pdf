@@ -13,6 +13,7 @@ import type { SourceBlock } from '../types/models.js';
 import type { FurnitureLine } from './documentStyle.js';
 import { isJournalStamp } from './metaFilter.js';
 import { assignPageRegions, finalizePageRegions } from './pageRegions.js';
+import { scaleBlock, scaleFurniture, scaleGrid, scaleItems, scaleRect, scaleToBody } from './pageScale.js';
 import { labelFloatNotes } from './floatNotes.js';
 import { orderByFlow } from './pageFlow.js';
 import { orderBlocksForReading } from './readingOrder.js';
@@ -113,6 +114,25 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 		);
 		return { ...result, blocks: result.blocks.map(b => shiftBlock(b, ox, oy)) };
 	}
+	const scale = scaleToBody(context.bodyFontSize);
+	if (Math.abs(scale - 1) > 1e-6) {
+		const lengths = (list: readonly number[] | undefined): number[] | undefined => list?.map(v => v * scale);
+		const result = structureSpanPage(
+			{ items: scaleItems(page.items, scale), pageWidth: page.pageWidth * scale, pageHeight: page.pageHeight * scale },
+			{
+				...context,
+				bodyFontSize: context.bodyFontSize * scale,
+				knownGutters: lengths(context.knownGutters),
+				paragraphIndent: context.paragraphIndent && context.paragraphIndent * scale,
+				furniture: context.furniture?.map(l => scaleFurniture(l, scale)),
+				obstacles: context.obstacles?.map(r => scaleRect(r, scale)),
+				grid: context.grid ? scaleGrid(context.grid, scale) : context.grid,
+				grids: context.grids?.map(g => scaleGrid(g, scale)),
+				legendSegmentsPdf: context.legendSegmentsPdf?.map(r => scaleRect(r, scale))
+			}
+		);
+		return { ...result, blocks: result.blocks.map(b => scaleBlock(b, 1 / scale)) };
+	}
 	const obstacles = context.obstacles ?? [];
 	const { built, breaks, drops } = structurePage(page, context, obstacles);
 	const confidence = assessPageStructure({
@@ -175,25 +195,14 @@ function proseInTables(blocks: readonly SourceBlock[], tables?: ReadonlySet<stri
 }
 
 /**
- * 5.7 (3132 p4): the pieces of numbered display equations stood in for the
- * cells of a table, and the text beside them was cut into its rows, one line a
- * cell. When a page's equations lie in a table that holds running text, the
- * page is laid out again with those equations (and their numbers) set apart;
- * the second layout is kept only when less running text stands in tables.
- * Every other page keeps the first.
+ * Numbered display equations are set apart before the page is laid out. Left among the text, their pieces stood in for
+ * the cells of a table, and the text beside them was cut into its rows (3132 p4). Should running text end up in tables
+ * all the same, the page is laid out with the equations in place too, and the layout with less of it is kept.
  */
 function structurePage(page: SpanPage, context: PageContext, obstacles: Rect[]): Layout {
-	const first = layoutPage(page, page.items, [], [], context, obstacles);
-	if (!first.built.blocks.some(b => b.tableId)) return first;
+	const whole = (): Layout => layoutPage(page, page.items, [], [], context, obstacles);
 	const equations = numberedEquations(page.items);
-	if (!equations.length) return first;
-	const tableOf = new Map<number, string>();
-	for (const b of first.built.blocks) if (b.tableId) { for (const sid of b.sourceSpanIds ?? []) tableOf.set(sid, b.tableId); }
-	const inProse = (item: SpanItem): boolean => {
-		const table = item.sid === undefined ? undefined : tableOf.get(item.sid);
-		return table !== undefined && proseInTables(first.built.blocks, new Set([table])) > 0;
-	};
-	if (!equations.some(e => e.members.some(inProse))) return first;
+	if (!equations.length) return whole();
 	const apart = new Set(equations.flatMap(e => [e.number, ...e.members]));
 	const blocks = equations.flatMap((
 		{ number, members },
@@ -207,8 +216,11 @@ function structurePage(page: SpanPage, context: PageContext, obstacles: Rect[]):
 		const left = Math.min(...members.map(i => i.rect[0])), right = Math.max(...members.map(i => i.rect[2]));
 		return [left - Math.max(0, number.rect[2] - right), Math.min(...members.map(i => i.rect[1])), number.rect[2], Math.max(...members.map(i => i.rect[3]))];
 	});
-	const second = layoutPage(page, page.items.filter(i => !apart.has(i)), blocks, rows, context, obstacles);
-	return proseInTables(second.built.blocks) < proseInTables(first.built.blocks) ? second : first;
+	const parted = layoutPage(page, page.items.filter(i => !apart.has(i)), blocks, rows, context, obstacles);
+	const inTables = proseInTables(parted.built.blocks);
+	if (!inTables) return parted;
+	const plain = whole();
+	return inTables <= proseInTables(plain.built.blocks) ? parted : plain;
 }
 
 function layoutPage(page: SpanPage, items: SpanItem[], apart: SourceBlock[], equations: Rect[], context: PageContext, obstacles: Rect[]): Layout {

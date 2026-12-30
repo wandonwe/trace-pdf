@@ -5,6 +5,7 @@
  * Geometry records the raised position; this does not infer powers from words,
  * units, particular numbers, or a paper's title.
  */
+import { SizeVote } from './sizeVote.js';
 export interface SemanticSpan {
 	text: string;
 	rect: readonly [number, number, number, number];
@@ -41,12 +42,9 @@ const size = (span: SemanticSpan): number => span.fontSize && span.fontSize > 0 
 const finite = (span: SemanticSpan): boolean => span.rect.every(Number.isFinite) && span.rect[2] > span.rect[0] && span.rect[3] > span.rect[1];
 const numericPiece = (span: SemanticSpan): boolean => /^[0-9+−-]+$/.test(span.text.trim());
 function lineSize(items: readonly SemanticSpan[]): number {
-	const weights = new Map<number, number>();
-	for (const span of items) {
-		const font = Math.round(size(span) * 2) / 2;
-		if (font > 0) weights.set(font, (weights.get(font) ?? 0) + span.text.trim().length);
-	}
-	return [...weights].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 10;
+	const vote = new SizeVote();
+	for (const span of items) vote.add(size(span), span.text.trim().length);
+	return vote.winner() || 10;
 }
 
 /** A short raised number may be split into several glyph runs by PDF.js. */

@@ -24,6 +24,14 @@ not change is taken from the cache as before. No identity string changed.
   page. Its two halves are translated together.
 - "Table 2 and Supplemental Table 3 show …" is text, no caption; nor is a line of a list of tables. Notes under a table
   ("Values are n (%).", "HU Hounsfield unit; …") are typed as part of it.
+- **One size for every page** (`structure/pageScale`): a page is brought to a body size of 10 pt before it is divided, and
+  back after. Rules in points were set on papers of about that size; a paper set smaller or larger was treated otherwise.
+- **Numbered equations are set apart first**, on every page that has them. Their pieces no longer join the sentences
+  around them or make a table.
+- Type sizes are compared as they are, not to the half point (`structure/sizeVote`): a bold heading at 9.2 over text at
+  9.8 is a paragraph of its own. `SourceBlock.fontSize` is therefore no longer a multiple of 0.5.
+- The words of a justified line stay together where the lines above and below run across the space; what touches is one
+  word ("67%" | ")").
 
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
 

@@ -169,7 +169,7 @@ function comparable(a: SourceBlock, b: SourceBlock): boolean {
 	// (JAMA Neurology 2025 p2), so the legend's translation absorbed body text.
 	// A wide note at the foot of a column makes the column look wider than its text (2757 p1).
 	return (like(width(a), width(b)) || Math.min(a.sourceText.length, b.sourceText.length) >= 60 && like(a.boundingBox!.width, b.boundingBox!.width)) &&
-		Math.min(fa, fb) / Math.max(fa, fb) >= 0.9;
+		Math.min(fa, fb) / Math.max(fa, fb) >= 0.89;
 }
 
 function filledTail(block: SourceBlock): boolean {
@@ -340,7 +340,7 @@ function pageHead<T extends Candidate>(group: readonly T[]): T | undefined {
 const whole = (c: Candidate, than?: Candidate): boolean =>
 	!unfinished(c.block.sourceText) && !startsContinuation(c.block.sourceText)
 	// So is a note in smaller type, which may end without a stop ("… available at the end of the article").
-	|| !!than && fontSize(c.block) > 0 && fontSize(c.block) < fontSize(than.block) * 0.9;
+	|| !!than && fontSize(c.block) > 0 && fontSize(c.block) < fontSize(than.block) * 0.89;
 /** Ends in the middle of a sentence at the end of a full line. */
 const leftOpen = (c: Candidate): boolean => c.block.sourceText.length >= 60 && unfinished(c.block.sourceText) && filledTail(c.block);
 const beginsSmall = (c: Candidate): boolean => /^\p{Ll}/u.test(clean(c.block.sourceText)) && c.block.sourceText.length >= 60;
