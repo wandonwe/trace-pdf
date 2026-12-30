@@ -102,6 +102,22 @@ describe('the order a page is read in', () => {
 		assert.deepEqual(order.filter(n => n.startsWith('t') && !n.startsWith('tick')), text.map(u => u[0]));
 	});
 
+	it('reads what repeats on every page in its place when text stands over it and under it', () => {
+		const same: Partial<FlowUnit> = { furniture: true };
+		assert.deepEqual(
+			read([
+				['head', [50, 740, 200, 750], same],
+				['title', [50, 700, 550, 730]],
+				['above', [50, 500, 290, 690]],
+				['again', [50, 440, 290, 490], same],
+				['below', [50, 100, 290, 430]],
+				['right', [310, 100, 550, 690]],
+				['foot', [50, 40, 200, 50], same]
+			]),
+			['head', 'title', 'above', 'again', 'below', 'right', 'foot']
+		);
+	});
+
 	it('gives the same order at any size of page', () => {
 		const list = [...column('l', 50, 290, 700, 9), ...column('r', 310, 550, 706, 9), ['foot', [50, 40, 550, 60]] as [string, Rect]];
 		const order = read(list);

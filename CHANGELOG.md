@@ -32,6 +32,8 @@ not change is taken from the cache as before. No identity string changed.
   9.8 is a paragraph of its own. `SourceBlock.fontSize` is therefore no longer a multiple of 0.5.
 - The words of a justified line stay together where the lines above and below run across the space; what touches is one
   word ("67%" | ")").
+- A paragraph that stands at the same place on three pages, text over it and under it, is read in its place, not as a
+  running head before the title.
 
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
 
