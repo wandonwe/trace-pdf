@@ -53,3 +53,93 @@ test('blocks outside tables are never changed', () => {
 	const prose = { id: 'p', pageIndex: 0, order: 0, type: 'paragraph', sourceText: 'x = y + z' } as SourceBlock;
 	assert.deepEqual(preserveFormulaTables([prose]), [prose]);
 });
+
+/** Cells set out in rows, 60 pt apart and 14 pt under each other, from y = 300. */
+const grid = (rows: string[][], extra: Partial<SourceBlock> = {}): SourceBlock[] =>
+	rows.flatMap((row, r) =>
+		row.map((text, c) =>
+			cell('page-0-inferred-0', r * row.length + c, text, {
+				tableRow: r,
+				tableCol: c,
+				tableSource: 'text-alignment',
+				tableGeometry: 'inferred',
+				tableConfidence: 'strong',
+				tableRectPdf: [0, 0, 1, 1],
+				fontSize: 10,
+				boundingBox: { x: 100 + c * 60, y: 300 + r * 14, width: 40, height: 10 },
+				sourceRegion: { id: 'cell', kind: 'table-cell', boundsPdf: [0, 0, 1, 1], evidence: 'table-cell' } as unknown as SourceBlock['sourceRegion'],
+				...extra
+			})
+		)
+	);
+const caption = (y: number): SourceBlock =>
+	({
+		id: 'cap',
+		pageIndex: 0,
+		order: 99,
+		type: 'table',
+		sourceText: 'Table 2. Fit of the models',
+		boundingBox: { x: 100, y, width: 200, height: 10 }
+	}) as SourceBlock;
+const tabled = (blocks: SourceBlock[]) => blocks.filter(b => Object.keys(b).some(k => /^table[A-Z]/.test(k)) || b.sourceRegion?.kind === 'table-cell').length;
+const EQUATIONS = [['H(X, Y)', '= H(X) + H(Y|X)', '(2.14)'], ['h(X)', '≤ ∑ h(Xi)', '(2.15)'], ['I(X; Y)', '= H(Y) − H(Y|X)', '(2.16)']];
+
+test('equations under each other are no table: they lose every mark of one and stay as they are', () => {
+	const before = grid(EQUATIONS), out = preserveFormulaTables(before);
+	assert.equal(tabled(out), 0);
+	assert.deepEqual(out.map(b => [b.id, b.sourceText]), before.map(b => [b.id, b.sourceText]), 'the same blocks in the same order');
+	assert.ok(out.every(b => b.translationMode === 'preserve' && b.preserveReason === 'display-formula'));
+	assert.equal(tabled(before), before.length, 'what came in is not changed');
+});
+
+test('a table of formulas stays a table: its caption above or below it, or drawn borders, say so', () => {
+	const cells = grid(EQUATIONS);
+	// The cells stand from y = 300 to 338; 60 pt leave room for a line of units or a note.
+	for (const y of [275, 230, 345, 390]) {
+		assert.equal(tabled(preserveFormulaTables([...cells, caption(y)])), cells.length, `caption at ${y}`);
+	}
+	assert.equal(tabled(preserveFormulaTables([...cells, caption(700)])), 0, 'the caption of another table, far below');
+	assert.equal(tabled(preserveFormulaTables(grid(EQUATIONS, { tableSource: 'border' }))), cells.length, 'borders');
+});
+
+test('a small table of numbers stays a table without any caption', () => {
+	const cells = grid([['k', 'R²', 'β'], ['1', '= 0.81', '0.2'], ['2', '= 0.84', '0.3'], ['3', '= 0.86', '0.4']]);
+	assert.equal(tabled(preserveFormulaTables(cells)), cells.length);
+});
+
+test('results are no algebra, equations named by the same letters are', () => {
+	const results = grid([['AUC = 0.80', 'P = 0.041'], ['HR = 1.4 (1.1–1.8)', 'P < .001'], ['CTA', 'n = 126'], ['MRI', 'OR = 2.3']]);
+	assert.deepEqual(preserveFormulaTables(results), results);
+	for (const t of ['OR = a/b', 'HR = h(t)/h0(t)', 'CI = [a, b]', 'SNR = S/N', 'n = 2']) assert.ok(isFormulaFragment(t), t);
+	const equations = grid([['OR = a/b', 'HR = h(t)/h0(t)'], ['SNR = S/N', 'CI = [a, b]']]);
+	assert.ok(preserveFormulaTables(equations).every(b => b.translationMode === 'preserve'));
+});
+
+test('words among the equations are translated, the rest of an equation is not', () => {
+	const out = preserveFormulaTables(grid([...EQUATIONS, ['with probability one', '= nlim→∞', '(2.17)']]));
+	assert.equal(tabled(out), 0);
+	assert.equal(out.find(b => b.sourceText === 'with probability one')!.translationMode, undefined);
+	assert.equal(out.find(b => b.sourceText === '= nlim→∞')!.translationMode, 'preserve');
+});
+
+test('through the regions of the page, equations set free join no paragraph', async () => {
+	const { finalizePageRegions } = await import('../../src/structure/pageRegions.js');
+	const rect = (
+		b: SourceBlock
+	) => [b.boundingBox!.x, 792 - b.boundingBox!.y - b.boundingBox!.height, b.boundingBox!.x + b.boundingBox!.width, 792 - b.boundingBox!.y];
+	const prose = (id: string, y: number, text: string) =>
+		cell('', 0, text, { id, tableId: undefined, fontSize: 10, column: 0, boundingBox: { x: 100, y, width: 300, height: 10 } });
+	const page = [
+		prose('p1', 280, 'By the chain rule we have'),
+		...grid(EQUATIONS, { column: 0 }),
+		prose('p2', 348, 'where the last step follows from the definition of entropy.')
+	].map((b, i) => ({ ...b, order: i, lineRectsPdf: [rect(b)] })) as SourceBlock[];
+	const out = finalizePageRegions(preserveFormulaTables(page), 792);
+	const words = out.filter(b => b.translationMode !== 'preserve').map(b => b.sourceText).join(' ');
+	assert.ok(words.includes('By the chain rule we have') && words.includes('definition of entropy'));
+	assert.ok(!/[=≤∑]/.test(words), words);
+	assert.equal(
+		out.filter(b => b.translationMode === 'preserve').map(b => b.sourceText).join('').replace(/\s/g, ''),
+		EQUATIONS.flat().join('').replace(/\s/g, '')
+	);
+});

@@ -26,6 +26,8 @@ not change is taken from the cache as before. No identity string changed.
   ("Values are n (%).", "HU Hounsfield unit; …") are typed as part of it.
 - **One size for every page** (`structure/pageScale`): a page is brought to a body size of 10 pt before it is divided, and
   back after. Rules in points were set on papers of about that size; a paper set smaller or larger was treated otherwise.
+- **Aligned equations are no table**: found by its alignment alone, without a caption above or below it, and with hardly
+  anything but mathematics in it, such a "table" becomes formulas of the page. Results ("AUC = 0.80") are no mathematics.
 - **Numbered equations are set apart first**, on every page that has them. Their pieces no longer join the sentences
   around them or make a table.
 - Type sizes are compared as they are, not to the half point (`structure/sizeVote`): a bold heading at 9.2 over text at
