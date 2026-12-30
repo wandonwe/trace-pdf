@@ -231,6 +231,7 @@ function sentences(units: readonly FlowUnit[], order: readonly number[]): { brok
  * resulted" is one sentence with a capital in it, and setting a caption between hides it (3386 p6).
  */
 function acrossWhite(units: readonly FlowUnit[], plain: readonly number[]): number[] | undefined {
+	if (units.length < 4) return undefined; // two columns above, two below
 	const by = units.map((_, i) => i).sort((i, j) => units[j]!.rect[3] - units[i]!.rect[3]);
 	const area = union(units.map(u => u.rect))!, width = area[2] - area[0], hair = hairOf(units);
 	const before = sentences(units, plain);

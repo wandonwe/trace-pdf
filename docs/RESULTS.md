@@ -31,14 +31,14 @@ Signs of a wrong division that need no annotation, over all 1,733 pages:
 | Paragraph that ends in mid-sentence before a capital | 514 → 461 | 212 → 196 |
 | Numbers of references going backwards | 30 → 1 | 50 → 47 |
 
-763 of 1,733 pages are divided differently, 504 of them in the mathematics textbook. Outside it, 120 are open
+768 of 1,733 pages are divided differently, 504 of them in the mathematics textbook. Outside it, 120 are open
 pages. About 100 changed open pages, some of the book among them, were gone through by eye: text under a figure or a table that had been cut into a block a line, and
 entries of references cut or run together, make up most of it.
 
 Same page, other size or other order of input (698 pages, papers of up to 100 pages): divided alike for 91 % of pages at 1.25 and 0.8 times the size (1.0.0: 91 %),
 99.4 % with the runs shuffled (99.3 %). Thresholds near a tie decide the rest.
 
-Speed, 311 pages, three alternating runs: median about 1 ms more than 1.0.0 (12.8 then), sum about 9 % more.
+Speed, 311 pages, three alternating runs: median 13.8 ms (1.0.0: 13.1), sum 7 % more.
 
 Known, and left: aligned equations and axes of plots are still taken for tables; labels inside figures are not told from
 text; in lists of terms and in cells the type of a block is often wrong. In the dev annotations, 2609 p8 marks a table

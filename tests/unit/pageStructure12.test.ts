@@ -83,6 +83,7 @@ describe('order past a figure', () => {
 		assert.deepEqual(flowOrder(units), [0, 2, 1, 3]);
 		// A capital in the middle of a sentence is no break to be mended by another order (3386 p6).
 		assert.deepEqual(flowOrder(units.map((u, i) => ({ ...u, open: i === 1, midway: false, size: i === 3 ? 8 : 10 }))), [0, 1, 2, 3]);
+		assert.deepEqual(flowOrder([]), [], 'nothing to read');
 		// Without that evidence each column is read to its end.
 		assert.deepEqual(flowOrder(units.map(u => ({ ...u, open: false, midway: false }))), [0, 1, 2, 3]);
 	});
