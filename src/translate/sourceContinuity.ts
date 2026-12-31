@@ -106,9 +106,33 @@ function startsContinuation(text: string): boolean {
 /** No sentence ends on such a word: what follows goes on with it even if it begins with a name or an acronym ("showing a" | "C-statistic of 0.73"). */
 const DANGLING =
 	/\s(?:an?|the|of|for|in|on|at|by|to|with|from|into|and|or|nor|but|that|which|whose|than|as|between|among|during|was|were|is|are|been|has|have|had|our|their|its|this|these|those|using|versus|vs\.?)$/;
-function carriesOn(x: SourceBlock, y: SourceBlock): boolean {
+/** Words that open a sentence and are written small inside one: after "the entropy of the" no "However" goes on. A symbol, "A(n)", is no such word. */
+const OPENS_SENTENCE =
+	/^[“"'‘(\[]?(?:An?|The|This|That|These|Those|It|We|They|He|She|Our|However|Therefore|Furthermore|Moreover|Nevertheless|Additionally|Similarly|Finally|Thus|Hence|In|For|After|Before|When|While|If|Although|Since|Because|During|Among|To|As|At|On|By|From|With|Of|No|Neither|All|There|Both|Each)(?=[\s,])/;
+/** The two words at a break, when both are plain words of prose: "multiple" | "HRP". */
+function wordsAtBreak(x: SourceBlock, y: SourceBlock): string | undefined {
+	const a = /(?:^|\s)(\p{L}[\p{L}'’\-]+,?)$/u.exec(clean(x.sourceText))?.[1], b = /^(\p{Lu}[\p{L}'’\-]+)/u.exec(clean(y.sourceText))?.[1];
+	return a && b && Math.min(x.sourceText.length, y.sourceText.length) >= 60 ? `${a} ${b}` : undefined;
+}
+/**
+ * The paper itself says that the one word goes on to the other: they stand side by side somewhere else on the pages of the
+ * two halves ("multiple HRP features"). Only these pages are asked, so that the answer is the same from either of them.
+ */
+function writtenTogether(x: SourceBlock, y: SourceBlock, around: readonly SourceBlock[]): boolean {
+	const pair = wordsAtBreak(x, y)?.toLowerCase();
+	if (!pair) return false;
+	return around.some(b => {
+		const text = clean(b.sourceText).toLowerCase();
+		for (let at = text.indexOf(pair); at >= 0; at = text.indexOf(pair, at + 1)) {
+			if (!/[\p{L}\p{N}'’\-]/u.test(text[at - 1] ?? ' ') && !/[\p{L}\p{N}]/u.test(text[at + pair.length] ?? ' ')) return true;
+		}
+		return false;
+	});
+}
+function carriesOn(x: SourceBlock, y: SourceBlock, around: readonly SourceBlock[]): boolean {
 	if (startsContinuation(y.sourceText)) return true;
-	return !x.isReference && DANGLING.test(clean(x.sourceText)) && /^[“"'‘(\[]?\p{Lu}/u.test(clean(y.sourceText));
+	if (!x.isReference && !OPENS_SENTENCE.test(clean(y.sourceText)) && writtenTogether(x, y, around)) return true;
+	return !x.isReference && !OPENS_SENTENCE.test(clean(y.sourceText)) && DANGLING.test(clean(x.sourceText)) && /^[“"'‘(\[]?\p{Lu}/u.test(clean(y.sourceText));
 }
 
 function isBody(block: SourceBlock): boolean {
@@ -210,7 +234,7 @@ function boundaryHasSection(item: Candidate, side: 'before' | 'after'): boolean 
 function samePageLink(a: Candidate, b: Candidate): boolean {
 	const x = a.block, y = b.block;
 	if (x.pageIndex !== y.pageIndex || sectionBetween(a, b) || !referenceLink(x, y)) return false;
-	if (!unfinished(x.sourceText) || !carriesOn(x, y) || !comparable(x, y)) return false;
+	if (!unfinished(x.sourceText) || !carriesOn(x, y, a.all) || !comparable(x, y)) return false;
 	const bx = x.boundingBox!, by = y.boundingBox!;
 	const overlap = Math.min(bx.x + bx.width, by.x + by.width) - Math.max(bx.x, by.x);
 	const sameColumn = typeof x.column === 'number' && typeof y.column === 'number' ? x.column === y.column : overlap >= Math.max(bx.width, by.width) * 0.55;
@@ -245,8 +269,14 @@ function crossPageLink(a: Candidate, b: Candidate): boolean {
 	return b.block.pageIndex === a.block.pageIndex + 1
 		&& referenceLink(a.block, b.block)
 		&& !boundaryHasSection(a, 'after') && !boundaryHasSection(b, 'before')
-		&& unfinished(a.block.sourceText) && carriesOn(a.block, b.block)
+		&& unfinished(a.block.sourceText) && carriesOn(a.block, b.block, [...a.all, ...b.all])
 		&& comparable(a.block, b.block) && filledTail(a.block);
+}
+
+/** A page may open in mid-sentence with a name, too: "Canon | Medical Systems". Only the page before can tell. */
+function mayContinue(first: SourceBlock): boolean {
+	const text = clean(first.sourceText);
+	return startsContinuation(text) || !first.isReference && /^\p{Lu}/u.test(text) && !OPENS_SENTENCE.test(text);
 }
 
 /** Whether bounded adjacent-page extraction can supply missing body context. */
@@ -254,8 +284,7 @@ export function pageContinuityNeeds(blocks: SourceBlock[]): { previous: boolean;
 	const body = candidates(blocks);
 	const first = pageHead(body), last = pageTail(body);
 	return {
-		previous: !!first && first.block.pageIndex > 0 && !!rects(first.block)
-			&& startsContinuation(first.block.sourceText) && !boundaryHasSection(first, 'before'),
+		previous: !!first && first.block.pageIndex > 0 && !!rects(first.block) && mayContinue(first.block) && !boundaryHasSection(first, 'before'),
 		next: !!last && unfinished(last.block.sourceText) && filledTail(last.block) && !boundaryHasSection(last, 'after')
 	};
 }
