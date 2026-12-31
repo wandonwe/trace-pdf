@@ -28,6 +28,9 @@ not change is taken from the cache as before. No identity string changed.
   back after. Rules in points were set on papers of about that size; a paper set smaller or larger was treated otherwise.
 - **Aligned equations are no table**: found by its alignment alone, without a caption above or below it, and with hardly
   anything but mathematics in it, such a "table" becomes formulas of the page. Results ("AUC = 0.80") are no mathematics.
+- **A plot is no table** (`structure/scaleAxes`, `structure/plotTables`): on the axis of a plot a number stands where its
+  value says, at even steps or at powers of ten. A table found by its alignment alone, without a caption over it, whose
+  numbers are mostly those of such scales becomes a figure: its numbers stay as printed, its words are labels.
 - **Numbered equations are set apart first**, on every page that has them. Their pieces no longer join the sentences
   around them or make a table.
 - Type sizes are compared as they are, not to the half point (`structure/sizeVote`): a bold heading at 9.2 over text at
