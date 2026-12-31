@@ -75,7 +75,7 @@ export function formulaBlock(members: readonly SpanItem[], id: string, pageIndex
 	};
 }
 
-const EQUATION_NUMBER = /^\(\s*(?:[A-Z]\.?)?\d{1,3}(?:[.\u2010-\u2015-]\d{1,3})?[a-z]?\s*\)$/;
+const EQUATION_NUMBER = /^\(\s*(?:[A-Z]\.?)?\d{1,3}(?:[.:\u2010-\u2015-]\d{1,3})?[a-z]?\s*\)$/;
 const RELATION = /[=\u2248\u2261\u2264\u2265\u223c\u221d\u2190-\u21ff<>]/;
 const FUNCTION = /^(?:var|cov|det|sin|cos|tan|cot|sinh|cosh|tanh|log|ln|exp|lim|max|min|sup|inf|arg|argmax|argmin|diag|tr|mod|sgn|erf|std|corr|rank)$/i;
 /** Two-letter words of running text: a run that holds one is prose, not symbols. */
@@ -90,6 +90,30 @@ function symbols(item: SpanItem, body: number): boolean {
 	return (text.match(/\p{L}+/gu) ?? []).every(w => w.length <= 2 || FUNCTION.test(w) || (small && w.length <= 12));
 }
 
+interface Equation {
+	number: SpanItem;
+	/** The runs of the number: one, or three where its brackets are set in a font of their own. */
+	parts: SpanItem[];
+	members: SpanItem[];
+}
+
+function equationNumbers(items: readonly SpanItem[]): Pick<Equation, 'number' | 'parts'>[] {
+	const out: Pick<Equation, 'number' | 'parts'>[] = [];
+	items.forEach((item, i) => {
+		if (EQUATION_NUMBER.test(item.text.trim())) out.push({ number: item, parts: [item] });
+		const digits = items[i + 1], close = items[i + 2];
+		if (item.text.trim() !== '(' || !digits || close?.text.trim() !== ')') return;
+		const parts = [item, digits, close], text = parts.map(p => p.text.trim()).join('');
+		const apart = (a: SpanItem, b: SpanItem) =>
+			Math.abs(b.rect[0] - a.rect[2]) > (digits.fontSize ?? 9) * 0.4 || Math.abs(a.rect[1] - b.rect[1]) > (digits.fontSize ?? 9) * 0.6;
+		// "(45)" in three runs may be a count in a table: only a number with that of its section is one of an equation.
+		if (!EQUATION_NUMBER.test(text) || !/\d[.:]\d/.test(text) || apart(item, digits) || apart(digits, close)) return;
+		const rect = [item.rect[0], Math.min(...parts.map(p => p.rect[1])), close.rect[2], Math.max(...parts.map(p => p.rect[3]))] as SpanItem['rect'];
+		out.push({ number: { ...digits, text, rect }, parts });
+	});
+	return out;
+}
+
 /**
  * 5.7 (3132 p4): a display equation with its number, "(5)", at the end of the
  * row. The number is the evidence; the equation is the symbols connected to
@@ -99,16 +123,17 @@ function symbols(item: SpanItem, body: number): boolean {
  * (pagePipeline lays such a page out again without them). An equation touching
  * a word of prose is left alone.
  */
-export function numberedEquations(items: readonly SpanItem[]): { number: SpanItem; members: SpanItem[] }[] {
-	const found: { number: SpanItem; members: SpanItem[] }[] = [], used = new Set<SpanItem>();
+export function numberedEquations(items: readonly SpanItem[]): Equation[] {
+	const found: Equation[] = [], used = new Set<SpanItem>();
 	const middle = (i: SpanItem) => (i.rect[1] + i.rect[3]) / 2;
-	for (const number of items.filter(i => EQUATION_NUMBER.test(i.text.trim()))) {
+	for (const { number, parts } of equationNumbers(items)) {
+		const own = new Set(parts);
 		const em = Math.max(6, number.fontSize ?? 9), y = middle(number);
 		// The end of a row: nothing right of the number until the next column's text.
-		if (items.some(i => i !== number && i.rect[0] >= number.rect[2] - 1 && i.rect[0] - number.rect[2] < em * 0.8 && Math.abs(middle(i) - y) < em * 0.6)) {
+		if (items.some(i => !own.has(i) && i.rect[0] >= number.rect[2] - 1 && i.rect[0] - number.rect[2] < em * 0.8 && Math.abs(middle(i) - y) < em * 0.6)) {
 			continue;
 		}
-		const near = items.filter(i => i !== number && !used.has(i) && i.rect[2] <= number.rect[0] + 1 && Math.abs(middle(i) - y) <= em * 2.6);
+		const near = items.filter(i => !own.has(i) && !used.has(i) && i.rect[2] <= number.rect[0] + 1 && Math.abs(middle(i) - y) <= em * 2.6);
 		const row = near.filter(i => Math.abs(middle(i) - y) <= em * 1.3).sort((a, b) => b.rect[2] - a.rect[2]);
 		const seed = row[0];
 		// A number in running text ("…as in (5)") has a word right beside it.
@@ -136,12 +161,12 @@ export function numberedEquations(items: readonly SpanItem[]): { number: SpanIte
 			Math.max(...members.map(i => i.rect[3]))
 		] as const;
 		const touched = items.some(i =>
-			!group.has(i) && i !== number && i.text.trim() && !symbols(i, em)
+			!group.has(i) && !own.has(i) && i.text.trim() && !symbols(i, em)
 			&& middle(i) > box[1] + em * 0.2 && middle(i) < box[3] - em * 0.2 && i.rect[0] < box[2] + em && i.rect[2] > box[0] - em
 		);
 		if (touched) continue;
 		members.forEach(i => used.add(i));
-		found.push({ number, members });
+		found.push({ number, parts, members });
 	}
 	return found;
 }

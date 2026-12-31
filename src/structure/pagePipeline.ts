@@ -21,6 +21,7 @@ import { formulaBlock, numberedEquations } from './displayFormula.js';
 import { plotsAreNoTables } from './plotTables.js';
 import { buildBlocksFromSpans, type SpanItem } from './spanBlockBuilder.js';
 import { structureTableCells } from './tableStructure.js';
+import { readSymbolRuns } from '../pdf/symbolRuns.js';
 import type { BorderGrid } from '../pdf/tableBorders.js';
 import { hasOrigin, normalizeItems, shiftBlock, shiftGrid, shiftRect, type Origin } from '../pdf/pageOrigin.js';
 
@@ -99,7 +100,7 @@ export interface PageStructure {
 
 export function structureSpanPage(page: SpanPage, context: PageContext): PageStructure {
 	// TRACE P1.6: every run carries its index, so blocks can say which runs they hold.
-	page = { ...page, items: assignSpanIds(page.items) };
+	page = { ...page, items: readSymbolRuns(assignSpanIds(page.items)) };
 	const origin = page.origin;
 	if (hasOrigin(origin)) {
 		const [ox, oy] = origin;
@@ -206,14 +207,14 @@ function structurePage(page: SpanPage, context: PageContext, obstacles: Rect[]):
 	const whole = (): Layout => layoutPage(page, page.items, [], [], context, obstacles);
 	const equations = numberedEquations(page.items);
 	if (!equations.length) return whole();
-	const apart = new Set(equations.flatMap(e => [e.number, ...e.members]));
+	const apart = new Set(equations.flatMap(e => [...e.parts, ...e.members]));
 	const blocks = equations.flatMap((
-		{ number, members },
+		{ number, parts, members },
 		k
-	) => [
-		formulaBlock(members, `page-${context.pageIndex}-equation-${k}`, context.pageIndex, page.pageHeight, 2 * k),
-		formulaBlock([number], `page-${context.pageIndex}-equation-${k}-number`, context.pageIndex, page.pageHeight, 2 * k + 1)
-	]);
+	) => [formulaBlock(members, `page-${context.pageIndex}-equation-${k}`, context.pageIndex, page.pageHeight, 2 * k), {
+		...formulaBlock(parts, `page-${context.pageIndex}-equation-${k}-number`, context.pageIndex, page.pageHeight, 2 * k + 1),
+		sourceText: number.text
+	}]);
 	// An equation stands in the middle of its column, its number at the right edge: its row is as wide to the left.
 	const rows = equations.map(({ number, members }): Rect => {
 		const left = Math.min(...members.map(i => i.rect[0])), right = Math.max(...members.map(i => i.rect[2]));

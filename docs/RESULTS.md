@@ -1,5 +1,28 @@
 # Measured results
 
+## Signs of symbol fonts, and indexes
+
+2026-12-31. In 4 of 21 open papers the publisher's font gives "¼" for an equals sign. All 168 such runs of these papers hold
+nothing but signs, and none is a quarter.
+
+| | dev before | dev after | totals only before | totals only after |
+| --- | --- | --- | --- | --- |
+| Table precision | 85.0 | 87.2 | 75.9 | 75.9 |
+| Table recall | 89.5 | 89.5 | 84.6 | 84.6 |
+| Type macro-F1 | 71.4 | **74.9** | 72.5 | 72.5 |
+| Links between fragments F1 | 86.5 | 86.5 | 78.5 | 78.5 |
+| Reading order τ | 0.883 | 0.885 | 0.851 | 0.851 |
+
+The gain in types comes from one page, the index of a manual (3225 p137); the rule for indexes rests on that one document
+and is held narrow for it: twenty entries at least, no shares or decimals, hardly a column of another kind. What the
+signs give is not in these scores: 22 pages of open papers changed, and the text sent to the translator is now right.
+
+**Two rules were taken out again.** A frame round a single cell was made text: the dev scores rose, and on the totals-only
+pages table recall fell from 84.6 to 76.9. The annotation does call such frames tables (3101 p3). Plots with scales along
+the bottom only were known on one page of one paper, and the head of a table may look the same. To find which rule did the
+harm the totals-only pages were scored ten times, with parts switched on and off; the parts were chosen between by these
+totals, so for this change they are no longer an independent test. No page of them was looked at.
+
 ## Does the sentence go on?
 
 Annotated breaks are few (95 on the dev pages), so a test was made from the papers themselves: 1,424 paragraphs of 21 open

@@ -28,6 +28,10 @@ not change is taken from the cache as before. No identity string changed.
   back after. Rules in points were set on papers of about that size; a paper set smaller or larger was treated otherwise.
 - **Aligned equations are no table**: found by its alignment alone, without a caption above or below it, and with hardly
   anything but mathematics in it, such a "table" becomes formulas of the page. Results ("AUC = 0.80") are no mathematics.
+- **Signs of publishers' symbol fonts are read as what the page shows** (`pdf/symbolRuns`): "P ¼ 0.011" is "P = 0.011", so
+  too plus and brackets; before, the translator was given the wrong sign. Paragraphs that hold one are translated again.
+- The number of an equation is known when its brackets are set in a font of their own ("(5:7)").
+- **An index is no table** (`structure/indexTables`): its entries are a list, each translated for itself.
 - **The paper itself says whether a sentence goes on** (`translate/sourceContinuity`): "from Canon" | "Medical Systems" are
   one sentence when these pages write the two words together elsewhere. A word that opens sentences ("However", "The")
   no longer continues one. A page that opens with a name looks at the page before it, so both halves know of each other.
