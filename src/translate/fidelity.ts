@@ -22,8 +22,11 @@ const CJK_CHARS = new RegExp(`[${CJK}]`, 'gu');
 const CJK_ONLY = new RegExp(`^[${CJK}]`, 'u');
 const LATIN_LETTER = /\p{Script=Latin}/u;
 const NUMBER = /^\p{N}+$/u;
+/** Korean writes words, but its letters tell a translation from the Latin text left in it as Han characters do. */
+const HANGUL = '\\p{Script=Hangul}';
+const OWN_SCRIPT = new RegExp(`[${CJK}${HANGUL}]`, 'gu');
 /** 。 ends a Chinese sentence even where the next one was left in English. */
-const PASSAGE_BREAK = new RegExp(`[${CJK}。]`, 'gu');
+const PASSAGE_BREAK = new RegExp(`[${CJK}${HANGUL}。]`, 'gu');
 const PLACEHOLDER = /⟦\/?[A-Za-z]{1,2}[0-9]*⟧/g;
 
 function splitWords(text: string): Word[] {
@@ -300,9 +303,11 @@ const SOME_CHINESE = 2;
 /** Fixed terms, titles of guidelines and names of institutions stay below a dozen words. */
 const CLAUSE_WORDS = 12;
 
-/** Answer into Chinese that still carries a clause copied from the source. */
+const ownScript = (text: string): number => text.match(OWN_SCRIPT)?.length ?? 0;
+
+/** Answer into Chinese, Japanese or Korean that still carries a clause copied from the source. */
 export function hasCopiedClause(source: string, answer: string): boolean {
-	if (cjkCount(answer) < SOME_CHINESE) return false;
+	if (ownScript(answer) < SOME_CHINESE) return false;
 	const words = splitWords(answer);
 	return findStretches(splitWords(source), words, CLAUSE_WORDS).some(({ from, to }) => {
 		// Two characters more on either side, to see the quotation marks around a title.
@@ -313,7 +318,7 @@ export function hasCopiedClause(source: string, answer: string): boolean {
 
 /** Untranslated Latin prose (not data, names, references) left in an otherwise Chinese answer. */
 export function foreignProse(answer: string, minWords = 10): string[] {
-	if (cjkCount(answer) < SOME_CHINESE) return [];
+	if (ownScript(answer) < SOME_CHINESE) return [];
 	const least = minWords >= 1 ? minWords : 1;
 	return answer.replace(PLACEHOLDER, ' ').split(PASSAGE_BREAK).flatMap((passage) => proseParts(passage, least));
 }

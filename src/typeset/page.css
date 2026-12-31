@@ -84,6 +84,23 @@
 	transition: background-color .12s ease;
 }
 
+/* The languages a page is translated into: Han characters take each language's own forms, and words set in Latin letters
+   are divided at the end of a line, or a justified column of German is full of holes. */
+.pm-repage:lang(ja) .pm-repage-block {
+	font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", system-ui, sans-serif;
+	line-break: strict;
+}
+.pm-repage:lang(ko) .pm-repage-block {
+	font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", system-ui, sans-serif;
+}
+.pm-repage:lang(de) .pm-repage-block,
+.pm-repage:lang(fr) .pm-repage-block {
+	font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+	text-justify: auto;
+	-webkit-hyphens: auto;
+	hyphens: auto;
+}
+
 .pm-repage-block[data-pm-strong="true"] {
 	font-weight: 600;
 	line-height: calc(1.36 * var(--pm-line-scale, 1));

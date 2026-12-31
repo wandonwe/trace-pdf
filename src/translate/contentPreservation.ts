@@ -12,9 +12,9 @@
  * 规则刻意保守,只看「原文有、译文没有」:
  *  - 数字: 原文里的每个数字(多重集)都要在译文里出现。译文多出来的数字不算
  *    (月份 "August" → 8 月、"twofold" → 2 倍是正常的)。千分位与空格分组、
- *    上标数字、全角数字先归一。中文目标下 ≤10 的整数允许写成汉字
- *    ("2 readers" → 两名、"2-sided" → 双侧)。
- *  - 否定 (仅中文目标): 原文有 not / no / never / without … 时,译文要有
+ *    上标数字、全角数字先归一。≤10 的整数允许写成目标语言的数词
+ *    ("2 readers" → 两名、"2-sided" → 双侧、"2 Reader" → zwei)。
+ *  - 否定 (SMALL / NEGATION 里有的语言): 原文有 not / no / never / without … 时,译文要有
  *    不 / 未 / 无 / 没 / 非 / 否 … 之一。
  *
  * 在 7 份真实译文样例 (582 段) 上,数字规则命中 14 段,逐段看过的都是真缺陷
@@ -25,12 +25,13 @@
  */
 
 import { stripStyleMarkers } from './markers.js';
+import { baseLanguage } from './targetLanguages.js';
 
 export type ContentIssue = 'numbers-missing' | 'negation-lost';
 
 const SUPERSCRIPT: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
 
-/** Chinese spellings a faithful translation may use for a small integer. */
+/** Spellings a faithful translation may use for a small integer. */
 const ZH_SMALL: Record<string, RegExp> = {
 	'0': /零/,
 	'1': /[一单首壹]/,
@@ -45,8 +46,36 @@ const ZH_SMALL: Record<string, RegExp> = {
 	'10': /[十拾]/
 };
 
+const words = (list: string): Record<string, RegExp> => Object.fromEntries(list.split(' ').map((w, n) => [String(n), new RegExp(`(?<!\\p{L})(?:${w})`, 'iu')]));
+const SMALL: Record<string, Record<string, RegExp>> = {
+	zh: ZH_SMALL,
+	ja: ZH_SMALL,
+	ko: {
+		'0': /영|없/,
+		'1': /한|하나|일|단/,
+		'2': /두|둘|이|양/,
+		'3': /세|셋|삼/,
+		'4': /네|넷|사/,
+		'5': /다섯|오/,
+		'6': /여섯|육/,
+		'7': /일곱|칠/,
+		'8': /여덟|팔/,
+		'9': /아홉|구/,
+		'10': /열|십/
+	},
+	de: words('null ein|erst zwei|beid drei|dritt vier fünf sechs sieb acht neun zehn'),
+	fr: words('zéro une?|premi deux|second trois|tiers quatr cinq six sept huit neuf dix')
+};
+
 const EN_NEGATION = /\b(?:not|never|neither|nor|without|cannot|none|no(?![.\d])|\w+n['’]t)\b/i;
-const ZH_NEGATION = /[未不无没非否勿免]|缺乏|缺少|尚无|零|排除/;
+/** Generous on purpose: a word that may deny is enough, only a text with none has lost the negation. */
+const NEGATION: Record<string, RegExp> = {
+	zh: /[未不无没非否勿免]|缺乏|缺少|尚无|零|排除/,
+	ja: /[未不無非否免欠]|な[いくかしき]|ず|ませ|ぬ|除/,
+	ko: /않|없|못|아니|아닌|안|불|비|무|미|부|제외|배제|결여|말/,
+	de: /(?<!\p{L})(?:nicht|nie|kein|ohne|weder|noch|un|ausgeschl)|los|frei/iu,
+	fr: /(?<!\p{L})(?:ne|n['’]|non|pas|sans|aucun|jamais|ni|in|im|exclu|absence)/iu
+};
 
 /**
  * The numbers in a text, normalised so formatting differences do not count.
@@ -58,7 +87,7 @@ export function numbersIn(text: string, spaces = false): string[] {
 	return (t.match(/\d+(?:\.\d+)?/g) ?? []).map(n => n.replace(/^0+(?=\d)/, ''));
 }
 
-function missingUnder(source: string, translation: string, zh: boolean, spaces: boolean): string[] {
+function missingUnder(source: string, translation: string, small: Record<string, RegExp> | undefined, spaces: boolean): string[] {
 	const have = new Map<string, number>();
 	for (const n of numbersIn(translation, spaces)) have.set(n, (have.get(n) ?? 0) + 1);
 	const missing: string[] = [];
@@ -68,7 +97,7 @@ function missingUnder(source: string, translation: string, zh: boolean, spaces: 
 			have.set(n, left - 1);
 			continue;
 		}
-		if (zh && ZH_SMALL[n]?.test(translation)) continue;
+		if (small?.[n]?.test(translation)) continue;
 		missing.push(n);
 	}
 	return missing;
@@ -80,10 +109,10 @@ function missingUnder(source: string, translation: string, zh: boolean, spaces: 
  * "90 553 patients" but two in "Table 2 300 patients".
  */
 export function missingNumbers(source: string, translation: string, targetLang = 'zh'): string[] {
-	const zh = /^zh/i.test(targetLang);
-	const a = missingUnder(source, translation, zh, false);
+	const small = SMALL[baseLanguage(targetLang)];
+	const a = missingUnder(source, translation, small, false);
 	if (!a.length) return a;
-	const b = missingUnder(source, translation, zh, true);
+	const b = missingUnder(source, translation, small, true);
 	return b.length < a.length ? b : a;
 }
 
@@ -93,7 +122,8 @@ export function missingNumbers(source: string, translation: string, targetLang =
  */
 export function contentIssue(source: string, translation: string, targetLang: string): ContentIssue | null {
 	if (missingNumbers(source, translation, targetLang).length) return 'numbers-missing';
-	if (/^zh/i.test(targetLang) && EN_NEGATION.test(source) && !ZH_NEGATION.test(translation)) return 'negation-lost';
+	const denies = NEGATION[baseLanguage(targetLang)];
+	if (denies && EN_NEGATION.test(source) && !denies.test(translation)) return 'negation-lost';
 	return null;
 }
 

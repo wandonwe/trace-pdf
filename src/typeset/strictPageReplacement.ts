@@ -438,6 +438,8 @@ export interface StrictPageInput {
 	imageRectsPdf?: [number, number, number, number][];
 	/** 2.7.8: 用户不译词表 —— 表格短格 glossary 不译证据 (与抽取期同源)。 */
 	noTranslate?: string[];
+	/** The translation's language: its fonts and its line breaks (page.css). */
+	lang?: string;
 	/**
 	 * 5.3: the page's translation is complete (not an incremental redraw). Only
 	 * then are kept-original paragraphs marked: mid-translation, a paragraph
@@ -1179,6 +1181,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 	const ink = inkFor(paper);
 	page.style.setProperty('--pm-repage-ink', ink);
 	page.style.setProperty('--pm-line-scale', String(lineFactor));
+	if (input.lang) page.lang = input.lang;
 	page.style.background = paper;
 
 	// ---- 4. translations at FIXED geometry ----------------------------------

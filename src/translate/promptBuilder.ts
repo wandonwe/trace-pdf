@@ -5,6 +5,7 @@
  */
 
 import type { TranslationRequest } from '../types/models.js';
+import { baseLanguage, targetLanguage } from './targetLanguages.js';
 
 // v4: preserve technical units through placeholder protection and validation.
 // Both page and segment cache identities include this policy version, so a
@@ -22,21 +23,16 @@ const continuationUnitRule =
 	'Blocks sharing continuationUnit.id are ordered PARTS OF ONE COMPLETE SOURCE SENTENCE. Translate continuationUnit.source ONCE as a complete faithful sentence, then partition that ONE translation into contiguous natural phrase fragments for the part ids in order. The fragments concatenated must contain all original measurements, subjects, predicates, conjunctions, negation, timing conditions, and ordered metric/value relationships exactly once. Target-language grammar may redistribute meaning between neighbouring parts; never delete meaning to force word-by-word ownership. Keep fragment lengths roughly proportional to the corresponding source parts when possible. Every part.text is source content, even when repeated in the reference copy continuationUnit.source. Return every part id exactly once with a nonempty fragment. Do not translate the parts independently, repeat the whole sentence in each part, or leave natural-language words untranslated because a part is unfinished.';
 
 export function languageDisplayName(code: string): string {
-	switch (code) {
-		case 'zh-CN':
-			return 'Simplified Chinese (简体中文)';
-		case 'zh-TW':
-			return 'Traditional Chinese (繁體中文)';
-		case 'zh':
-			return 'Chinese';
-		case 'en':
-			return 'English';
-		case 'auto':
-			return 'the appropriate language';
-		default:
-			return code;
-	}
+	return code === 'auto' ? 'the appropriate language' : targetLanguage(code)?.name ?? code;
 }
+
+/**
+ * German and French write 0,85 and 1.200 where the paper has 0.85 and 1,200. A reader who checks a value against the
+ * original must find it as printed.
+ */
+const pointRule =
+	"Write every number exactly as the source prints it: keep the decimal POINT (0.85, never 0,85) and the source's thousands separators, although the target language usually writes them otherwise.";
+const keepsPoint = (code: string): boolean => ['de', 'fr'].includes(baseLanguage(code));
 
 export function buildSystemPrompt(request: TranslationRequest, customPrompt?: string): string {
 	const target = languageDisplayName(request.targetLanguage);
@@ -61,6 +57,7 @@ export function buildSystemPrompt(request: TranslationRequest, customPrompt?: st
 			'Never alter numbers, statistics, citation markers, URLs, or math.',
 			allTextRule
 		];
+		if (keepsPoint(request.targetLanguage)) lines.push(pointRule);
 		if (request.referenceContent) lines.push(referenceRule);
 		if (hasContinuation) lines.push(continuationRule);
 		if (hasContinuationUnits) lines.push(continuationUnitRule);
@@ -90,6 +87,7 @@ export function buildSystemPrompt(request: TranslationRequest, customPrompt?: st
 		'- Never alter numbers, P values, confidence intervals, units, DOIs, URLs, citation markers (e.g. [12], (Smith et al., 2020)), gene names, chemical formulas, variable names, or math.',
 		allTextRule
 	];
+	if (keepsPoint(request.targetLanguage)) lines.push('- ' + pointRule);
 	if (request.referenceContent) lines.push('- ' + referenceRule);
 	if (hasContinuation) lines.push('- ' + continuationRule);
 	if (hasContinuationUnits) lines.push('- ' + continuationUnitRule);

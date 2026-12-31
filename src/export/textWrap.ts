@@ -4,6 +4,7 @@
  * Pure logic — the font is abstracted to a measure function, so this is fully
  * unit-testable without pdf-lib.
  */
+import { WORD_CHAR } from '../text/characters.js';
 
 export interface WrapOptions {
 	/** Actual glyph ink above/below the alphabetic baseline, in PDF units. */
@@ -29,13 +30,16 @@ export interface WrapResult {
 export type Measure = (text: string, size: number) => number;
 
 /**
- * Tokenise for wrapping: Latin words (with attached digits/punctuation) are
- * atomic and never split; CJK breaks between any two characters; whitespace
+ * Tokenise for wrapping: words with spaces between them (Latin with its accents,
+ * Greek, Korean; with attached digits/punctuation) are atomic and never split; CJK breaks between any two characters; whitespace
  * is its own token so it can be dropped at line starts.
  */
 export function tokenize(text: string): string[] {
-	return text.match(/[A-Za-z0-9]+(?:[''\-.,;:%)\]}»""]*)?|\s+|./gsu) ?? [];
+	return text.match(TOKEN) ?? [];
 }
+
+/** French sets its colon, semicolon, question mark and quotation marks off by a space no line may break at. */
+const TOKEN = new RegExp(`(?:«\u00a0)?${WORD_CHAR}+(?:['’]${WORD_CHAR}+)*(?:[''\\-.,;:%)\\]}»""’]|\u00a0[;:!?»%])*|\\s+|.`, 'gsu');
 
 /**
  * CJK 标点禁则 (2.3.4, 第四批 item6 · LO-4) — pure。
@@ -44,7 +48,8 @@ export function tokenize(text: string): string[] {
  * 下移到下一行行首。每行至多迁移 2 个字符,防病态循环;迁空的行被删除,行数只
  * 减不增 —— 已通过高度检查的排版应用禁则后仍然适配。
  */
-const KINSOKU_NO_START = new Set('。,、;:?!)〉》」』】〕…‰′″℃·—－,.;:!?)]}%~');
+/** Japanese: no line begins with a small kana or the mark that lengthens a vowel. */
+const KINSOKU_NO_START = new Set('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー々ゝゞヽヾ。,、;:?!)〉》」』】〕…‰′″℃·—－,.;:!?)]}%~');
 const KINSOKU_NO_END = new Set('(〈《「『【〔([{');
 
 export function applyKinsoku(lines: string[]): string[] {
@@ -118,7 +123,8 @@ export function wrapAt(text: string, size: number, maxWidth: number, measure: Me
 export function layoutBlock(text: string, boxWidth: number, boxHeight: number, startSize: number, measure: Measure, options?: WrapOptions): WrapResult {
 	const minSize = options?.minSize ?? 5;
 	const leading = options?.leading ?? 1.32;
-	const trimmed = text.replace(/\s+/g, ' ').trim();
+	const trimmed = text.replace(/«\s/g, '«\u00a0').replace(/[\u00a0\u202f](?=[;:!?»%])/g, '\u00a0').replace(/[^\S\u00a0]+|(?<!«)\u00a0+(?![;:!?»%])/g, ' ')
+		.trim();
 	if (!trimmed || boxWidth <= 1 || boxHeight <= 1) {
 		return { baselineOffsets: [], lines: [], fontSize: startSize, lineHeight: startSize * leading, overflow: false };
 	}

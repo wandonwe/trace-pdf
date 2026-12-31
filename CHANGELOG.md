@@ -37,6 +37,15 @@ not change is taken from the cache as before. No identity string changed.
 - A paragraph that stands at the same place on three pages, text over it and under it, is read in its place, not as a
   running head before the title.
 
+Languages (`translate/targetLanguages`): Japanese, Korean, German and French beside Chinese and English.
+
+- An answer is checked in its own script: Chinese is no Japanese, English handed back is no German. Numbers written as
+  words and words that deny are known in each; German and French keep the decimal point of the source.
+- Explanations are asked for in the target language, under headings in it. They were in Chinese before, whatever was chosen.
+- The room of a paragraph is counted in the letters of the language: a German text was asked to shrink to half of what fits.
+- `buildStrictPage({ lang })` sets the page's language: its fonts, and words divided at the end of a line (page.css).
+- Exported pages: a word with an accent or in Korean is not broken; nor is a French colon parted from its word.
+
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
 
 ## 1.0.0 — 2026-12-28
