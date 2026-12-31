@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { keepTogether, latinSetting, targetLanguage } from '../translate/targetLanguages.js';
 import { preserveCollapsedPlotPanels } from '../structure/compositePlotGuard.js';
 import { createTextInkGuard, insetSideInk, insetTextInk, maxInkBleed, setInkBleed, tryInkBleed, type InkFailure } from './textInkBounds.js';
 import { RenderMeasurementCache } from './measurementCache.js';
@@ -747,6 +748,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 	// shrink-floor/height)。两个方向都改: 基准只看正文块,单元格按自身字号。
 	const anchorPt = bodyAnchorPt(bodyAnchorSizes(translatable));
 	const fontFactor = parseFactor(getPref('fontSizeFactor', '1'));
+	const language = input.lang ? targetLanguage(input.lang) : undefined, setting = language?.runsLong ? latinSetting : undefined;
 	const lineFactor = parseFactor(getPref('lineHeightFactor', '1'), 0.9, 1.4);
 
 	let imageBoxes: PixelBox[] = (input.imageRectsPdf ?? []).map(r => rectToPixels(r, render, 1)).filter(b => b.width > 8 && b.height > 8);
@@ -1197,7 +1199,8 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 	 * 读取值 = 去标记后的正文,budgetFor 等长度测量自然正确。
 	 */
 	const styledMarkup = new WeakMap<HTMLElement, string>();
-	const fillStyled = (node: HTMLElement, text: string): void => {
+	const fillStyled = (node: HTMLElement, plain: string): void => {
+		const text = keepTogether(plain, input.lang);
 		styledMarkup.set(node, text);
 		const segments = parseStyledSegments(text);
 		if (segments.length === 1 && segments[0]!.style === null) {
@@ -1360,7 +1363,8 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 				? anchorPt
 				: ownPt;
 		// Apply the readability floor in PDF points, then scale the whole page.
-		const fontPx = Math.max(6, rolePt * fontFactor) * pxPerPoint;
+		const setPt = setting ? Math.max(Math.min(rolePt, setting.smallestPt), rolePt * setting.scale) : rolePt;
+		const fontPx = Math.max(6, setPt * fontFactor) * pxPerPoint;
 		node.style.fontSize = `${fontPx.toFixed(2)}px`;
 		const bg = blockPaper.get(block.id);
 		if (bg) {
@@ -1389,7 +1393,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 			gaps.sort((a, b) => a - b);
 			naturalRatio = gaps[Math.floor(gaps.length / 2)]! / fontPx;
 		}
-		const minLineHeight = Math.max(LINE_HEIGHT_FLOOR, Math.min(1.42, naturalRatio || 1.2));
+		const minLineHeight = Math.max(LINE_HEIGHT_FLOOR, Math.min(setting?.lineHeight ?? 1.42, naturalRatio || 1.2));
 		const item: StrictItem = {
 			bodyRegion: block.sourceRegion?.kind === 'body-column' ? rectToPixels(block.sourceRegion.boundsPdf, render, 1) : undefined,
 			id: block.id,
@@ -1656,17 +1660,19 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 		// 可安全扩进的邻近空白」算容量,而非仅原盒。否则模型被告知偏小的框、一
 		// 上来就过度缩写(信息流失),而这页本可先无损扩边救回。扩边无损,预算据
 		// 此放宽 —— 模型只需缩到「盒+空白」放得下,不必更狠。
+		// Of letters narrower than a CJK character more fit in the same place.
+		const perEm = language?.perEm ?? 1;
 		const capW = item.box.width;
 		const capH = item.box.height + roomFor(item);
 		const estimate = item.flowBoxes
-			? item.flowBoxes.reduce((sum, b) => sum + estimateCjkCapacity(b.width, b.height, item.fontPx), 0)
-			: estimateCjkCapacity(capW, capH, item.fontPx);
+			? item.flowBoxes.reduce((sum, b) => sum + estimateCjkCapacity(b.width, b.height, item.fontPx) * perEm, 0)
+			: estimateCjkCapacity(capW, capH, item.fontPx) * perEm;
 		const textLen = (item.node.textContent ?? '').length;
 		const sh = item.node.scrollHeight;
 		// sh 在当前(较窄)盒宽下测得,对 capH 是保守高估 → 预算偏宽不偏窄,与
 		// 「别过度缩写」同向;Math.min(estimate,…) 仍封顶。
 		const measured = sh > capH && textLen > 0 ? Math.floor(textLen * (capH / sh) * 0.92) : estimate;
-		return Math.max(8, Math.min(estimate, measured));
+		return Math.max(8, Math.floor(Math.min(estimate, measured)));
 	};
 
 	// ---- measurement pass ---------------------------------------------------
@@ -1843,11 +1849,37 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 	// 式越译越长的标签/标题正是这样无损放下,既不牺牲译文、也不费一次 API。
 	// 适配即提交;不适配则**回退原盒**(让后续压缩/缩字从真实盒起算),返回仍未
 	// 适配的 id。与 pmShrinkFit 的区别: 这里绝不缩字、绝不动到最小字号组合。
+	/**
+	 * "Results" is "Ergebnisse": a heading of one line has its own few letters as its box, and a longer word has no
+	 * room in it. In a language that runs long it may go on to the edge of its column, over blank paper only. The
+	 * column is what stands under or over the heading, beginning where it begins.
+	 */
+	const widenHeading = (item: StrictItem): boolean => {
+		if (!setting || item.flowBoxes || !item.node.hasAttribute('data-pm-strong') || item.originalBox.height > item.fontPx * 2) return false;
+		const original = { ...item.box }, end = original.left + original.width;
+		const gap = (b: PixelBox): number => Math.max(b.top - original.top - original.height, original.top - b.top - b.height);
+		const column = [...pxOf.values()].filter(b => Math.abs(b.left - original.left) < item.fontPx * 2 && b.left + b.width > end + 1);
+		// Of the blocks in line with it the two nearest: a title across the page is not the heading's column.
+		const edges = column.sort((a, b) => gap(a) - gap(b)).slice(0, 2).map(b => b.left + b.width).sort((a, b) => a - b);
+		for (const width of edges.flatMap(edge => [0.5, 1].map(share => original.width + (edge - end) * share))) {
+			item.box = { ...original, width };
+			item.node.style.width = `${width}px`;
+			if (ladderFits(item) && !violatesGeometry(item) && !expansionHitsInk(item)) return true;
+		}
+		item.box = original;
+		item.node.style.width = `${original.width}px`;
+		return false;
+	};
+
 	(page as HTMLElement & { pmExpandFit?: (ids: string[]) => string[] }).pmExpandFit = (ids: string[]): string[] => {
 		const still: string[] = [];
 		for (const id of ids) {
 			const item = byId.get(id);
 			if (!item || item.committed || item.abandoned) {
+				continue;
+			}
+			if (widenHeading(item)) {
+				commit(item);
 				continue;
 			}
 			const original = { width: item.box.width, height: item.box.height };
@@ -2011,7 +2043,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 				const lineBox = item.fontPx * Math.max(1, item.minLineHeight || 1);
 				const excess = item.flowBoxes ? Infinity : item.node.scrollHeight - item.box.height;
 				const nearMiss = item.lastOverflow === 'glyph-bounds' || (item.lastOverflow === 'height' && excess <= lineBox * 1.05);
-				const floor = SHRINK_FLOOR_PT * pxPerPoint;
+				const floor = (setting ? setting.smallestPt : SHRINK_FLOOR_PT) * pxPerPoint;
 				if (nearMiss) {
 					for (const factor of GENTLE_SHRINK_STEPS) {
 						const px = item.fontPx * factor;

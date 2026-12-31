@@ -1279,16 +1279,13 @@ export class TranslationManager {
 		if (this.disposed || !state || (state.status !== 'done' && !options.storedOnly) || !entries.length) {
 			return accepted;
 		}
-		const ids = new Set(entries.map(e => e.id));
-		const blocks = state.blocks.filter(b => ids.has(b.id));
+		const wanted = new Map(entries.map(e => [e.id, e.maxChars]));
+		const blocks = state.blocks.filter(b => wanted.has(b.id));
 		if (!blocks.length) {
 			return accepted;
 		}
 		const sampleText = blocks.map(b => b.sourceText).join('\n').slice(0, 4000);
 		const { source, target } = this.deps.getLanguages(sampleText);
-		// The layout counts in full-width characters: of narrower letters more fit in the same place.
-		const perEm = targetLanguage(target)?.perEm ?? 1;
-		const wanted = new Map(entries.map(e => [e.id, Math.floor(e.maxChars * perEm)]));
 		// Accept a shorter text for display: the same checks for a fresh model
 		// result and for one read back from the store.
 		const acceptShorter = (block: SourceBlock, restored: string): boolean => {

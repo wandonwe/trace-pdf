@@ -100,6 +100,17 @@
 	-webkit-hyphens: auto;
 	hyphens: auto;
 }
+/* Headings and cells are no justified text, and are not divided. */
+.pm-repage:lang(ko) .pm-repage-block[data-pm-strong="true"],
+.pm-repage:lang(de) .pm-repage-block[data-pm-strong="true"],
+.pm-repage:lang(fr) .pm-repage-block[data-pm-strong="true"],
+.pm-repage:lang(ko) .pm-repage-block[data-pm-cell],
+.pm-repage:lang(de) .pm-repage-block[data-pm-cell],
+.pm-repage:lang(fr) .pm-repage-block[data-pm-cell] {
+	text-align: left;
+	-webkit-hyphens: manual;
+	hyphens: manual;
+}
 
 .pm-repage-block[data-pm-strong="true"] {
 	font-weight: 600;

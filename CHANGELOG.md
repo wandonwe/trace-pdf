@@ -43,6 +43,9 @@ Languages (`translate/targetLanguages`): Japanese, Korean, German and French bes
   words and words that deny are known in each; German and French keep the decimal point of the source.
 - Explanations are asked for in the target language, under headings in it. They were in Chinese before, whatever was chosen.
 - The room of a paragraph is counted in the letters of the language: a German text was asked to shrink to half of what fits.
+- German and French run a fifth longer than their source: their pages are set at 86 % of its size, where the system's sans
+  looks as large as a paper's serif, with lines as close as 1.2; a heading of one line may go on to the edge of its column.
+- An exported page never divides a number ("15." | "5%").
 - `buildStrictPage({ lang })` sets the page's language: its fonts, and words divided at the end of a line (page.css).
 - Exported pages: a word with an accent or in Korean is not broken; nor is a French colon parted from its word.
 

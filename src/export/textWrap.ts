@@ -38,8 +38,8 @@ export function tokenize(text: string): string[] {
 	return text.match(TOKEN) ?? [];
 }
 
-/** French sets its colon, semicolon, question mark and quotation marks off by a space no line may break at. */
-const TOKEN = new RegExp(`(?:«\u00a0)?${WORD_CHAR}+(?:['’]${WORD_CHAR}+)*(?:[''\\-.,;:%)\\]}»""’]|\u00a0[;:!?»%])*|\\s+|.`, 'gsu');
+/** A number is one word, its decimals too ("15.5%"). French sets its colon, semicolon, question mark and quotation marks off by a space no line may break at. */
+const TOKEN = new RegExp(`(?:«\u00a0)?${WORD_CHAR}+(?:['’]${WORD_CHAR}+|(?<=\\d)[.,·]\\d+)*(?:[''\\-.,;:%)\\]}»""’]|\u00a0[;:!?»%])*|\\s+|.`, 'gsu');
 
 /**
  * CJK 标点禁则 (2.3.4, 第四批 item6 · LO-4) — pure。
@@ -123,8 +123,7 @@ export function wrapAt(text: string, size: number, maxWidth: number, measure: Me
 export function layoutBlock(text: string, boxWidth: number, boxHeight: number, startSize: number, measure: Measure, options?: WrapOptions): WrapResult {
 	const minSize = options?.minSize ?? 5;
 	const leading = options?.leading ?? 1.32;
-	const trimmed = text.replace(/«\s/g, '«\u00a0').replace(/[\u00a0\u202f](?=[;:!?»%])/g, '\u00a0').replace(/[^\S\u00a0]+|(?<!«)\u00a0+(?![;:!?»%])/g, ' ')
-		.trim();
+	const trimmed = text.replace(/«\s/g, '«\u00a0').replace(/\s(?=[;:!?»%](?:\s|$))/g, '\u00a0').replace(/[^\S\u00a0]+|(?<!«)\u00a0+(?![;:!?»%])/g, ' ').trim();
 	if (!trimmed || boxWidth <= 1 || boxHeight <= 1) {
 		return { baselineOffsets: [], lines: [], fontSize: startSize, lineHeight: startSize * leading, overflow: false };
 	}

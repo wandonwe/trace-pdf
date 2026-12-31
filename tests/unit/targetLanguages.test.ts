@@ -6,7 +6,7 @@ import { contentIssue, missingNumbers } from '../../src/translate/contentPreserv
 import { hasEnglishResidue, looksTranslated } from '../../src/translate/translationValidation.js';
 import { hasCopiedClause } from '../../src/translate/fidelity.js';
 import { initialCharBudget } from '../../src/translate/translationManager.js';
-import { allSectionLabels, targetLanguage } from '../../src/translate/targetLanguages.js';
+import { allSectionLabels, keepTogether, targetLanguage } from '../../src/translate/targetLanguages.js';
 import { layoutBlock, tokenize } from '../../src/export/textWrap.js';
 import type { SourceBlock, TranslationRequest } from '../../src/types/models.js';
 
@@ -128,4 +128,10 @@ test('a line of the exported page never breaks inside a word', () => {
 	assert.ok(lines.every(l => !/^[:;»]/.test(l) && !/«$/.test(l)), lines.join(' | '));
 	const ja = layoutBlock('モーションアーチファクトがあった', 40, 400, 10, (t, s) => [...t].length * s).lines;
 	assert.ok(ja.every(l => !/^[ーョッァ]/.test(l)), ja.join(' | '));
+	assert.deepEqual(tokenize('(15.5%) 和 0.29；1,234').filter(t => t.trim()), ['(', '15.5%)', '和', '0.29', '；', '1,234'], 'nor inside a number');
+});
+
+test('French keeps its colon with the word before it; other languages are left as they are', () => {
+	assert.equal(keepTogether('les groupes : « un » ; oui', 'fr'), 'les groupes\u00a0: «\u00a0un\u00a0»\u00a0; oui');
+	for (const code of ['de', 'en', 'zh-CN', undefined]) assert.equal(keepTogether('a : b', code), 'a : b');
 });

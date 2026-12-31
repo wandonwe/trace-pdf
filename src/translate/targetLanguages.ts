@@ -21,6 +21,8 @@ interface TargetLanguage {
 	script?: RegExp;
 	/** Characters that fit in the width of one em, on the average of running text. */
 	perEm: number;
+	/** Longer than its source, letter for letter: the page sets it smaller and closer (see `latinSetting`). */
+	runsLong?: boolean;
 	labels: SectionLabels;
 }
 
@@ -62,12 +64,14 @@ const LANGUAGES: Record<string, TargetLanguage> = {
 		name: 'German (Deutsch)',
 		own: 'Deutsch',
 		perEm: LATIN_PER_EM,
+		runsLong: true,
 		labels: { translation: 'Übersetzung', terms: 'Schlüsselbegriffe', syntax: 'Satzbau', abbreviations: 'Abkürzungen und Symbole' }
 	},
 	'fr': {
 		name: 'French (français)',
 		own: 'français',
 		perEm: LATIN_PER_EM,
+		runsLong: true,
 		labels: { translation: 'Traduction', terms: 'Termes clés', syntax: 'Structure de la phrase', abbreviations: 'Abréviations et symboles' }
 	}
 };
@@ -79,6 +83,18 @@ export function targetLanguage(code: string): TargetLanguage | undefined {
 	const tag = code.toLowerCase().replace('_', '-');
 	if (/^zh-/.test(tag)) return LANGUAGES[/hant|-tw|-hk|-mo/.test(tag) ? 'zh-TW' : 'zh-CN'];
 	return LANGUAGES[tag.split('-')[0]!];
+}
+
+/**
+ * German and French take a fifth more letters than their English source, and the system's sans is wider than the serif
+ * a paper is printed in, while its small letters are taller: at 86 % it looks as large. The whole page is set so, not
+ * the paragraph that happens to be long. Lines may close up to 1.2, as Latin letters are read at.
+ */
+export const latinSetting = { scale: 0.86, smallestPt: 7, lineHeight: 1.2 };
+
+/** French sets its colon, semicolon, question mark and quotation marks off by a space; no line may break there. */
+export function keepTogether(text: string, code = ''): string {
+	return baseLanguage(code) === 'fr' ? text.replace(/ (?=[:;!?»%](?:\s|$))/g, '\u00a0').replace(/« /g, '«\u00a0') : text;
 }
 
 /** The language without its region: 'zh', 'ja', 'de' … */
