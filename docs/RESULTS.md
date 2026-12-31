@@ -1,5 +1,28 @@
 # Measured results
 
+## Does the sentence go on?
+
+Annotated breaks are few (95 on the dev pages), so a test was made from the papers themselves: 1,424 paragraphs of 21 open
+papers cut in mid-sentence, and as many wrong pairs of each kind. Share of pairs that are linked, 2026-12-31:
+
+| | before | now |
+| --- | --- | --- |
+| The two halves of a paragraph (should be linked) | 90.7 | 90.7 |
+| First half, then another whole paragraph | 31.2 | **16.4** |
+| First half, then the second half of another | 92.3 | 92.2 |
+| A finished paragraph, then anything | 0 | 0 |
+
+These pairs are cut in the middle of a page and carry no page to look words up in; the second rule is counted on the papers:
+of 1,176 open pages, 3 links are new and 4 are gone, all 7 read and right. Link F1 on the dev pages goes from 86.9 to 86.5:
+one of the new links (3278 p2, "Forchheim," | "Germany)") is not in the annotation, which was not changed.
+On the pages scored as totals only it goes from 78.9 to 78.5 (scored once, after the work). That is about one link; those pages
+are not looked at, so whether it is a mistake or a gap in the annotation is not known.
+
+**Not adopted: a small model.** Logistic regression on closed-class words, shapes and suffixes, trained on such pairs and
+tested on papers left out, tells the right second half from another one hardly better than chance (AUC 0.59) and in no
+combination improved on the rules. Whether the two words stand together elsewhere in the paper tells more (0.69).
+The third line is the open problem: that two halves fit is seen from where they stand, not from their words.
+
 ## Plots are no tables
 
 One change, scored before and after on the same machine, papers and extracted runs. 2026-12-31.

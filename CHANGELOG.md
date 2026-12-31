@@ -28,6 +28,9 @@ not change is taken from the cache as before. No identity string changed.
   back after. Rules in points were set on papers of about that size; a paper set smaller or larger was treated otherwise.
 - **Aligned equations are no table**: found by its alignment alone, without a caption above or below it, and with hardly
   anything but mathematics in it, such a "table" becomes formulas of the page. Results ("AUC = 0.80") are no mathematics.
+- **The paper itself says whether a sentence goes on** (`translate/sourceContinuity`): "from Canon" | "Medical Systems" are
+  one sentence when these pages write the two words together elsewhere. A word that opens sentences ("However", "The")
+  no longer continues one. A page that opens with a name looks at the page before it, so both halves know of each other.
 - **A plot is no table** (`structure/scaleAxes`, `structure/plotTables`): on the axis of a plot a number stands where its
   value says, at even steps or at powers of ten. A table found by its alignment alone, without a caption over it, whose
   numbers are mostly those of such scales becomes a figure: its numbers stay as printed, its words are labels.

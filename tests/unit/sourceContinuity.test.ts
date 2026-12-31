@@ -447,3 +447,24 @@ test('a legend in smaller type does not claim the body paragraph below as its se
 		]).size > 0
 	);
 });
+
+test('after a word that ends no sentence, one that opens a sentence is no continuation; a symbol may be (3200 p99, p547)', () => {
+	const open = body('a', 'If all goes well, the process will be stationary. The entropy of the');
+	assert.equal(buildContinuityContexts([open, below('b', 'However, this is not the rate at which entropy grows.', 122)]).size, 0);
+	assert.equal(buildContinuityContexts([open, below('b', 'A(n) variables is the sum of the entropies of each.', 122)]).size, 2);
+	assert.equal(buildContinuityContexts([open, below('b', 'C-statistic is the sum of the entropies of each.', 122)]).size, 2);
+});
+
+test('a sentence goes on with a name when the page writes the two words together elsewhere (2721 p6, 3358 p2)', () => {
+	const tail = body('tail', 'The scanner was new. One of the authors received funding for research from Canon', { pageIndex: 1 });
+	const head = body('head', 'Medical Systems. However, the funder had no role in the study at any time.', { pageIndex: 2 });
+	assert.equal(buildContinuityContexts([tail], { next: [head] }).size, 0, 'nothing says that the words belong together');
+	const more = below('more', 'The images were read on a workstation of Canon Medical Systems.', 300, { pageIndex: 2 });
+	assert.equal(buildContinuityContexts([tail], { next: [head, more] }).get('tail')?.after, 'Medical Systems.');
+	// The other half finds out by itself, whichever page is opened first.
+	assert.equal(pageContinuityNeeds([head, more]).previous, true);
+	assert.ok(buildContinuityContexts([head, more], { previous: [tail] }).get('head')?.before.endsWith('from Canon'));
+	// "canon medical" inside a longer word is no evidence.
+	const other = below('other', 'The images were read on a workstation of Precanon Medicals.', 300, { pageIndex: 2 });
+	assert.equal(buildContinuityContexts([tail], { next: [head, other] }).size, 0);
+});
