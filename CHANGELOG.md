@@ -51,6 +51,13 @@ Languages (`translate/targetLanguages`): Japanese, Korean, German and French bes
 
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
 
+Export to PDF:
+
+- A paragraph that has room is no longer left in the original because a full stop or a bracket hung beyond its edge; the
+  marks are kept inside instead.
+- The caption of a table is exported in translation, as that of a figure.
+- No line begins with a full-width closing mark or ends with an opening one: the list held their half-width forms only.
+
 ## 1.0.0 — 2026-12-28
 
 First version of its own. The engine was part of PaperMirror for Zotero until 5.7.1 / 6.0 (see docs/PROVENANCE.md).

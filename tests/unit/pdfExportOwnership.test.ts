@@ -127,6 +127,44 @@ test('real PDF export fits a narrow source header inside its cell and never mask
 	}
 });
 
+test('a closing mark hung beyond the edge does not send a paragraph with room below back to the original', async () => {
+	const restore = installFontStub();
+	try {
+		// 100 pt hold ten characters: the full stop after the tenth would hang outside the column the paragraph belongs to.
+		const b = {
+			...block(),
+			sourceRegion: { id: 'column', kind: 'body-column' as const, boundsPdf: [50, 600, 150, 710] as Rect, evidence: 'column-geometry' as const }
+		};
+		const built = await buildTranslatedPdf(
+			await pdf(),
+			new Map([[0, { blocks: [b], translations: new Map([[b.id, '心率不超过每分六十次。伪影较少。']]) }]]),
+			{ dual: false }
+		);
+		assert.equal(built.keptOriginal, 0);
+	} finally {
+		restore();
+	}
+});
+
+test('the caption of a table is exported in translation like that of a figure', async () => {
+	const restore = installFontStub();
+	const draw = PDFPage.prototype.drawText;
+	const drawn: string[] = [];
+	PDFPage.prototype.drawText = function(text, options) {
+		drawn.push(text);
+		return draw.call(this, text, options);
+	};
+	try {
+		const b = { ...block(), type: 'table' as const, sourceText: 'Table 1. Dose by heart rate' };
+		const built = await buildTranslatedPdf(await pdf(), new Map([[0, { blocks: [b], translations: new Map([[b.id, '表 1. 剂量']]) }]]), { dual: false });
+		assert.equal(built.keptOriginal, 0);
+		assert.deepEqual(drawn, ['表 1. 剂量']);
+	} finally {
+		PDFPage.prototype.drawText = draw;
+		restore();
+	}
+});
+
 test('an invalid owner is counted as kept original and paints neither masks nor translated text', async () => {
 	const restore = installFontStub();
 	const rectangle = PDFPage.prototype.drawRectangle, draw = PDFPage.prototype.drawText;
