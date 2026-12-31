@@ -147,7 +147,8 @@ import { RequestScheduler } from './requestScheduler.js';
 import { RequestGate } from './requestGate.js';
 import { weightsFromThroughput, type ProviderThroughput } from './providerPool.js';
 import { planChunks, trailingContext, type PlannedChunk } from './segmenter.js';
-import { buildContinuityContexts, pageContinuityNeeds, contextualSourceText } from './sourceContinuity.js';
+import { buildContinuityContexts, contextualSourceText, openSeams, pageContinuityNeeds, seamKey, type SeamVerdicts } from './sourceContinuity.js';
+import { buildSeamPrompt, MOST_SEAMS, readSeamAnswer } from './seamJudge.js';
 import { buildLayoutModules } from '../structure/layoutModules.js';
 import { fnv1a64 } from '../cache/cacheSchema.js';
 import { addUsage, emptyUsage, type TokenUsage } from './usageMeter.js';
@@ -394,6 +395,9 @@ export interface TranslateHooks {
 	provider?: string;
 }
 
+/** How long a page waits for the model's word on its breaks. */
+const SEAM_WAIT_MS = 12_000;
+
 export interface TranslationDeps {
 	/** Extract source blocks for a page (throws EngineError on failure). */
 	extractPage(pageIndex: number): Promise<SourceBlock[]>;
@@ -451,6 +455,12 @@ export interface TranslationDeps {
 	/** 不译词列表 — masked via placeholders before every request. */
 	getNoTranslate?(): string[];
 	useContext(): boolean;
+	/**
+	 * 2.0, off when absent: puts one short prompt to a language model and returns its answer as it came. It decides
+	 * whether sentences go on over a column or a page (seamJudge). The prompt holds the ends and beginnings of a few
+	 * paragraphs. Rejecting, or answering anything else, leaves the decision to the rules.
+	 */
+	judgeSeams?(prompt: string, pageIndex: number): Promise<string>;
 	/** Stable full provider-pool/user-policy identity for shared source sentences. */
 	continuityIdentity?(): string;
 	pageCount(): number;
@@ -484,6 +494,42 @@ export class TranslationManager {
 	/** Only source extraction is shared; a context read never schedules translation. */
 	private continuityReads = new Map<number, Promise<SourceBlock[]>>();
 
+	private seams = new Map<string, boolean>();
+
+	/** What the model said of the breaks around this page; asked once, kept with the segments. Never throws. */
+	private async seamVerdicts(
+		pageIndex: number,
+		blocks: SourceBlock[],
+		around: { previous?: SourceBlock[]; next?: SourceBlock[] }
+	): Promise<SeamVerdicts | undefined> {
+		if (!this.deps.judgeSeams) return undefined;
+		try {
+			const seams = openSeams(blocks, around);
+			if (!seams.length || seams.length > MOST_SEAMS) return undefined;
+			const keys = [...new Set(seams.flatMap(s => s.to.map(b => seamKey(s.from, b))))], id = (key: string): string => segmentHash(key, 'seam', 'v1');
+			const missing = keys.filter(k => !this.seams.has(k));
+			const kept = missing.length ? await this.deps.readSegments?.(pageIndex, missing.map(id)) : undefined;
+			for (const key of missing) {
+				const said = kept?.get(id(key));
+				if (said === 'yes' || said === 'no') this.seams.set(key, said === 'yes');
+			}
+			const open = seams.filter(s => s.to.some(b => !this.seams.has(seamKey(s.from, b))));
+			if (open.length) {
+				let timer: ReturnType<typeof setTimeout> | undefined;
+				const late = new Promise<never>((_, reject) => timer = setTimeout(() => reject(new Error('seam verdicts: no answer in time')), SEAM_WAIT_MS));
+				const answer = await Promise.race([this.deps.judgeSeams(buildSeamPrompt(open), pageIndex), late]).finally(() => clearTimeout(timer));
+				const fresh = readSeamAnswer(answer, open);
+				for (const [key, yes] of fresh) this.seams.set(key, yes);
+				if (fresh.size) {
+					await this.deps.writeSegments?.(pageIndex, [...fresh].map(([key, yes]) => ({ hash: id(key), translatedText: yes ? 'yes' : 'no' })));
+				}
+			}
+		} catch (error) {
+			logger.warn(MODULE, `Sentence breaks on page ${pageIndex + 1} are left to the rules`, error);
+		}
+		return this.seams;
+	}
+
 	/** Source-only cache preparation, also used by export recovery. Never calls
 	 * a provider or creates a neighbouring translation page. */
 	async contextualizeSource(pageIndex: number, blocks: SourceBlock[]): Promise<SourceBlock[]> {
@@ -516,7 +562,8 @@ export class TranslationManager {
 			}
 		};
 		const [previous, next] = await Promise.all([read(pageIndex - 1, needs.previous), read(pageIndex + 1, needs.next)]);
-		const contexts = buildContinuityContexts(blocks, { previous, next });
+		const verdicts = await this.seamVerdicts(pageIndex, blocks, { previous, next });
+		const contexts = buildContinuityContexts(blocks, { previous, next }, verdicts);
 		const identity = this.deps.continuityIdentity?.();
 		return blocks.map(block => {
 			const { continuationContext: _old, ...source } = block;

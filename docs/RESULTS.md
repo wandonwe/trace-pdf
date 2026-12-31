@@ -1,5 +1,32 @@
 # Measured results
 
+## 2.0.0
+
+2026-12-31, same machine, papers and extracted runs. Intervals by document are wide; see the sections below.
+
+| | dev 1.0.0 | dev 2.0.0 | totals only 1.0.0 | totals only 2.0.0 |
+| --- | --- | --- | --- | --- |
+| Block F1 | 90.1 | **94.2** | 94.3 | 94.3 |
+| Exact blocks | 89.3 | 90.0 | 88.4 | 87.1 |
+| Boundary F1 | 91.6 | **94.8** | 94.8 | 95.2 |
+| Type macro-F1 | 65.8 | **74.9** | 70.8 | 72.5 |
+| Links between fragments F1 | 80.0 | **86.5** | 78.0 | 78.5 |
+| Table recall | 86.8 | 89.5 | 84.6 | 84.6 |
+| Table precision | 62.3 | **89.5** | 62.9 | **75.9** |
+| Reading order τ, text | 0.815 | 0.843 | 0.899 | 0.888 |
+
+The totals-only pages were scored many times on the way here, and once used to choose between parts of a change. They are
+the more honest column, not an independent test; that would take papers not used so far.
+
+**Equations with numbers.** An inferred table that holds one, at the right end of its row, is no table: dev table precision
+87.2 → 89.5, 20 of 1,176 open pages changed, the totals-only pages level.
+
+**Can a language model tell whether a sentence goes on?** 90 breaks from the open papers, 50 of them false and all
+linked by the rules for the words alone: 40 right halves, 40 halves of another paragraph, 10 other paragraphs. Claude
+answered from the 90 characters before and the 70 after, without the key: 89 right, one true link missed, no false one
+accepted. This was one model, once, on texts cut on purpose, in one sitting and not through `judgeSeams`; real breaks have
+been mostly right already. No figure for whole papers exists, which is one reason why it is off by default.
+
 ## Signs of symbol fonts, and indexes
 
 2026-12-31. In 4 of 21 open papers the publisher's font gives "¼" for an equals sign. All 168 such runs of these papers hold

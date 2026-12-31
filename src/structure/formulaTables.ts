@@ -45,6 +45,16 @@ const isRecord = (t: string): boolean => STATISTIC.test(t) || /^[A-Z]{3,}$/.test
 /** An operator and something it is applied to: "H(X) =", "∑ p(x)"; not "= 0.81". */
 const isEquation = (t: string): boolean => MATH_OPERATOR.test(t) && /\p{L}/u.test(t) && !STATISTIC.test(t);
 
+/** "(12.3)" at the right end of a row that holds an equation. In a table it is a spread, with a number before it. */
+const EQUATION_NUMBER = /^\(\d{1,3}[.:]\d{1,3}[a-z]?\)$/;
+function hasNumberedEquation(cells: readonly SourceBlock[]): boolean {
+	return cells.some(n => {
+		if (!EQUATION_NUMBER.test(n.sourceText.trim())) return false;
+		const row = cells.filter(c => c !== n && c.tableRow === n.tableRow && c.sourceText.trim());
+		return row.length > 0 && row.every(c => (c.tableCol ?? 0) < (n.tableCol ?? 0)) && row.some(c => isEquation(c.sourceText.trim()));
+	});
+}
+
 /**
  * Aligned equations and no table: found by the alignment of its text alone, without a caption above or below it,
  * nearly all of it pieces of formulas, and not a list of numbers.
@@ -53,7 +63,8 @@ function isEquationArray(cells: readonly SourceBlock[], captions: readonly Sourc
 	if (cells.some(c => c.tableSource === 'border')) return false;
 	const texts = cells.map(c => c.sourceText.trim()).filter(Boolean);
 	const words = texts.filter(t => !isFormulaFragment(t) || isRecord(t)).length;
-	if (words > 2 || words > texts.length * 0.2) return false;
+	// An equation with its number at the end of the row is no row of a table, whatever text runs round it.
+	if ((words > 2 || words > texts.length * 0.2) && !(hasNumberedEquation(cells) && words <= texts.length * 0.5)) return false;
 	if (!texts.some(isEquation) || texts.filter(t => VALUE.test(t)).length > texts.length * 0.5) return false;
 	const boxes = cells.flatMap(c => (c.boundingBox ? [c.boundingBox] : []));
 	if (boxes.length < cells.length) return false;
@@ -93,7 +104,8 @@ export function preserveFormulaTables(blocks: SourceBlock[]): SourceBlock[] {
 		// "COR", "BMI (kg/m²)"), so a quarter of its cells must carry an operator of algebra — an
 		// equals sign, a sum, an arrow, membership. Comparators and ± are left out: data tables use them.
 		const algebra = filled.filter(c => MATH_OPERATOR.test(c.sourceText) && !isRecord(c.sourceText.trim())).length;
-		if (fragments / filled.length >= FORMULA_TABLE_SHARE && algebra / filled.length >= MATH_OPERATOR_SHARE) {
+		const numbered = hasNumberedEquation(filled);
+		if ((fragments / filled.length >= FORMULA_TABLE_SHARE || numbered) && algebra / filled.length >= MATH_OPERATOR_SHARE) {
 			formulaTables.add(id);
 			if (isEquationArray(filled, captions)) arrays.add(id);
 		}

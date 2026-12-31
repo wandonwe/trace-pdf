@@ -1,8 +1,25 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-31
 
-Structure of the page. **Pages that are divided differently are translated again** the next time they are opened; what did
+Pages are divided anew, sentences are followed further, and papers are translated into six languages. Against 1.0.0 on 140
+annotated pages: paragraphs 90.1 → 94.2, sentences joined over a break 80.0 → 86.5, tables found that are tables 62.3 →
+89.5 (F1, F1, precision). On 177 pages of other papers, scored as totals only: 94.3 → 94.3, 78.0 → 78.5, 62.9 → 75.9. The
+first figures are from pages the rules were made on; the second are nearer to what a new paper will show.
+
+**For hosts.** No function was taken away and no identity string changed. The version is a major one because output is
+interface here: many unchanged pages give other blocks than in 1.0.0, and their paragraphs are translated again.
+
+- **A language model as a witness, off by default** (`translate/seamJudge`, `TranslationDeps.judgeSeams`): where a column or
+  a page ends in mid-sentence, a model may be asked which text goes on with it. It picks from what the page offers; any
+  other answer, an error or twelve seconds of silence leave the decision to the rules. A host that does not give
+  `judgeSeams` sends nothing. One that does sends the ends and beginnings of a few paragraphs to its own service, about
+  1,000 characters on two pages of five.
+- An equation with its number at the end of the row is no table, though text runs round it.
+
+### Structure of the page
+
+**Pages that are divided differently are translated again** the next time they are opened; what did
 not change is taken from the cache as before. No identity string changed.
 
 - **Reading order from geometry** (`structure/pageFlow`): two blocks are compared by what stands between them, not by the
@@ -47,7 +64,9 @@ not change is taken from the cache as before. No identity string changed.
 - A paragraph that stands at the same place on three pages, text over it and under it, is read in its place, not as a
   running head before the title.
 
-Languages (`translate/targetLanguages`): Japanese, Korean, German and French beside Chinese and English.
+### Languages
+
+`translate/targetLanguages`: Japanese, Korean, German and French beside Chinese and English.
 
 - An answer is checked in its own script: Chinese is no Japanese, English handed back is no German. Numbers written as
   words and words that deny are known in each; German and French keep the decimal point of the source.
@@ -59,9 +78,7 @@ Languages (`translate/targetLanguages`): Japanese, Korean, German and French bes
 - `buildStrictPage({ lang })` sets the page's language: its fonts, and words divided at the end of a line (page.css).
 - Exported pages: a word with an accent or in Korean is not broken; nor is a French colon parted from its word.
 
-Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
-
-Export to PDF:
+### Export to PDF
 
 - A paragraph that has room is no longer left in the original because a full stop or a bracket hung beyond its edge; the
   marks are kept inside instead.

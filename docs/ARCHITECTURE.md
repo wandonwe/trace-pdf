@@ -21,6 +21,8 @@
    or iOS. A host calls `setPlatform()` first. Its own needs (dialogs, a library, a reader) stay in its repository.
 3. **Hosts extend by registration, not by change.** `registerProviders()` adds services, `setMessages()` a language,
    `setFontSource()` the font for PDF export, `makeRefinerSet()` further refiners.
+   A language model enters in one place only besides translation, and only by `TranslationDeps.judgeSeams`: it answers a
+   question of choice, never writes text or moves a block, and is not needed.
 4. **Structure is pure.** The same runs give the same blocks: no clock, no random, no I/O. That is what makes the
    corpus comparison and the page cache possible.
 5. **A page's cache identity is part of the interface.** Changing `structure/cacheIdentity.ts`, the identity strings in
