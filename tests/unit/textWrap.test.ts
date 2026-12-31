@@ -156,3 +156,28 @@ test('PDF uses measured ink for baselines and protects every line', () => {
 		assert.ok(baseline + 3 <= 60);
 	}
 });
+
+test('applyKinsoku: full-width marks too, not only their half-width forms', () => {
+	assert.deepEqual(applyKinsoku(['患者中有 9 名（', '15.5%', '）出现']), ['患者中有 9 名', '（15.5%）', '出现']);
+	assert.deepEqual(applyKinsoku(['首先', '，然后']), ['首先，', '然后']);
+});
+
+test('wrapAt without hanging: every line within the width, no closing mark first, no opening one last, nothing lost', () => {
+	const texts = [
+		'冠状动脉随每次心跳而移动。扫描虽然很快，但仍需要一定时间（见图1）。',
+		'スコア2以下をモーションアーチファクトありとした（図1）。',
+		'The scan (Fig. 1) was repeated.',
+		'共120名患者（15.5%）。'
+	];
+	for (const text of texts) {
+		for (let width = 60; width <= 160; width += 3) {
+			const lines = wrapAt(text, 10, width, measure, false)!;
+			assert.equal(lines.join('').replace(/\s/g, ''), text.replace(/\s/g, ''));
+			for (const [i, line] of lines.entries()) {
+				assert.ok(measure(line, 10) <= width, `${width}: ${line}`);
+				if (i) assert.doesNotMatch(line, /^[。，）、]/u, `${width}: ${line}`);
+				assert.doesNotMatch(line, /（$/u, `${width}: ${line}`);
+			}
+		}
+	}
+});

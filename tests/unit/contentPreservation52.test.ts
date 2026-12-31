@@ -43,8 +43,9 @@ test('contentIssue: a lost number or negation is caught; formatting and extra nu
 	for (const zh of ['未见差异', '无显著差异', '并非如此', '是否有效', '不仅如此']) {
 		assert.equal(contentIssue('There was no difference, not only here.', zh, 'zh-CN'), null, zh);
 	}
-	// Negation is only judged for a Chinese target.
-	assert.equal(contentIssue('It was not reduced.', 'Es wurde reduziert.', 'de'), null);
+	// Negation is judged where the language's words for it are known.
+	assert.equal(contentIssue('It was not reduced.', 'È stato ridotto.', 'it'), null);
+	assert.equal(contentIssue('It was not reduced.', 'Es wurde reduziert.', 'de'), 'negation-lost');
 });
 
 test('keepsLiterals: protected literals must survive, up to whitespace', () => {

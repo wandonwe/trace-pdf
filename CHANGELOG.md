@@ -37,7 +37,26 @@ not change is taken from the cache as before. No identity string changed.
 - A paragraph that stands at the same place on three pages, text over it and under it, is read in its place, not as a
   running head before the title.
 
+Languages (`translate/targetLanguages`): Japanese, Korean, German and French beside Chinese and English.
+
+- An answer is checked in its own script: Chinese is no Japanese, English handed back is no German. Numbers written as
+  words and words that deny are known in each; German and French keep the decimal point of the source.
+- Explanations are asked for in the target language, under headings in it. They were in Chinese before, whatever was chosen.
+- The room of a paragraph is counted in the letters of the language: a German text was asked to shrink to half of what fits.
+- German and French run a fifth longer than their source: their pages are set at 86 % of its size, where the system's sans
+  looks as large as a paper's serif, with lines as close as 1.2; a heading of one line may go on to the edge of its column.
+- An exported page never divides a number ("15." | "5%").
+- `buildStrictPage({ lang })` sets the page's language: its fonts, and words divided at the end of a line (page.css).
+- Exported pages: a word with an accent or in Korean is not broken; nor is a French colon parted from its word.
+
 Measured: docs/RESULTS.md. Better on the open pages, level on the pages scored as totals only.
+
+Export to PDF:
+
+- A paragraph that has room is no longer left in the original because a full stop or a bracket hung beyond its edge; the
+  marks are kept inside instead.
+- The caption of a table is exported in translation, as that of a figure.
+- No line begins with a full-width closing mark or ends with an opening one: the list held their half-width forms only.
 
 ## 1.0.0 — 2026-12-28
 

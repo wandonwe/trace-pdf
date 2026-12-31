@@ -4,6 +4,7 @@
  * Pure logic — the font is abstracted to a measure function, so this is fully
  * unit-testable without pdf-lib.
  */
+import { WORD_CHAR } from '../text/characters.js';
 
 export interface WrapOptions {
 	/** Actual glyph ink above/below the alphabetic baseline, in PDF units. */
@@ -12,6 +13,8 @@ export interface WrapOptions {
 	minSize?: number;
 	/** Line height as a multiple of the font size. */
 	leading?: number;
+	/** A closing mark that no line may begin with goes beyond the right edge (default). false: it stays inside, and the character before it goes down with it. */
+	hang?: boolean;
 }
 
 export interface WrapResult {
@@ -29,13 +32,16 @@ export interface WrapResult {
 export type Measure = (text: string, size: number) => number;
 
 /**
- * Tokenise for wrapping: Latin words (with attached digits/punctuation) are
- * atomic and never split; CJK breaks between any two characters; whitespace
+ * Tokenise for wrapping: words with spaces between them (Latin with its accents,
+ * Greek, Korean; with attached digits/punctuation) are atomic and never split; CJK breaks between any two characters; whitespace
  * is its own token so it can be dropped at line starts.
  */
 export function tokenize(text: string): string[] {
-	return text.match(/[A-Za-z0-9]+(?:[''\-.,;:%)\]}»""]*)?|\s+|./gsu) ?? [];
+	return text.match(TOKEN) ?? [];
 }
+
+/** A number is one word, its decimals too ("15.5%"). French sets its colon, semicolon, question mark and quotation marks off by a space no line may break at. */
+const TOKEN = new RegExp(`(?:«\u00a0)?${WORD_CHAR}+(?:['’]${WORD_CHAR}+|(?<=\\d)[.,·]\\d+)*(?:[''\\-.,;:%)\\]}»""’]|\u00a0[;:!?»%])*|\\s+|.`, 'gsu');
 
 /**
  * CJK 标点禁则 (2.3.4, 第四批 item6 · LO-4) — pure。
@@ -44,8 +50,9 @@ export function tokenize(text: string): string[] {
  * 下移到下一行行首。每行至多迁移 2 个字符,防病态循环;迁空的行被删除,行数只
  * 减不增 —— 已通过高度检查的排版应用禁则后仍然适配。
  */
-const KINSOKU_NO_START = new Set('。,、;:?!)〉》」』】〕…‰′″℃·—－,.;:!?)]}%~');
-const KINSOKU_NO_END = new Set('(〈《「『【〔([{');
+/** Japanese: no line begins with a small kana or the mark that lengthens a vowel. */
+const KINSOKU_NO_START = new Set('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー々ゝゞヽヾ。，、；：？！）〉》」』】〕…‰′″℃·—－,.;:!?)]}%~');
+const KINSOKU_NO_END = new Set('（〈《「『【〔([{');
 
 export function applyKinsoku(lines: string[]): string[] {
 	const out = [...lines];
@@ -69,7 +76,7 @@ export function applyKinsoku(lines: string[]): string[] {
 }
 
 /** Greedy wrap at a fixed size. Returns null if any single token exceeds the width. */
-export function wrapAt(text: string, size: number, maxWidth: number, measure: Measure): string[] | null {
+export function wrapAt(text: string, size: number, maxWidth: number, measure: Measure, hang = true): string[] | null {
 	const lines: string[] = [];
 	let line = '';
 	for (const token of tokenize(text)) {
@@ -100,14 +107,34 @@ export function wrapAt(text: string, size: number, maxWidth: number, measure: Me
 			line = piece;
 			continue;
 		}
-		lines.push(line.trimEnd());
-		line = token;
+		const kept = hang ? line : lineBefore(line, token);
+		const carried = line.slice(kept.length).trimStart() + token;
+		if (measure(carried, size) > maxWidth) {
+			lines.push(line.trimEnd());
+			line = token;
+			continue;
+		}
+		lines.push(kept.trimEnd());
+		line = carried;
 	}
 	if (line.trim()) {
 		lines.push(line.trimEnd());
 	}
 	// CJK 标点禁则 (LO-4): 「。,)」不顶行首、「(《「」不吊行尾。
-	return applyKinsoku(lines);
+	return hang ? applyKinsoku(lines) : lines;
+}
+
+/**
+ * What stays on a line that `next` has no room on, when no mark may stand outside: words and characters go down with `next`
+ * until neither a closing mark begins the next line nor an opening one ends this. The whole line when that takes too many.
+ */
+function lineBefore(line: string, next: string): string {
+	const tokens = tokenize(line);
+	for (let i = tokens.length; i > Math.max(0, tokens.length - 5); i--) {
+		const first = i === tokens.length ? next : tokens[i]!, last = tokens[i - 1]!;
+		if (!KINSOKU_NO_START.has(first[0]!) && !KINSOKU_NO_END.has(last.at(-1)!)) return tokens.slice(0, i).join('');
+	}
+	return line;
 }
 
 /**
@@ -118,13 +145,13 @@ export function wrapAt(text: string, size: number, maxWidth: number, measure: Me
 export function layoutBlock(text: string, boxWidth: number, boxHeight: number, startSize: number, measure: Measure, options?: WrapOptions): WrapResult {
 	const minSize = options?.minSize ?? 5;
 	const leading = options?.leading ?? 1.32;
-	const trimmed = text.replace(/\s+/g, ' ').trim();
+	const trimmed = text.replace(/«\s/g, '«\u00a0').replace(/\s(?=[;:!?»%](?:\s|$))/g, '\u00a0').replace(/[^\S\u00a0]+|(?<!«)\u00a0+(?![;:!?»%])/g, ' ').trim();
 	if (!trimmed || boxWidth <= 1 || boxHeight <= 1) {
 		return { baselineOffsets: [], lines: [], fontSize: startSize, lineHeight: startSize * leading, overflow: false };
 	}
 	let size = Math.max(minSize, startSize);
 	for (;;) {
-		const lines = wrapAt(trimmed, size, boxWidth, measure) ?? [];
+		const lines = wrapAt(trimmed, size, boxWidth, measure, options?.hang ?? true) ?? [];
 		const ink = lines.map(line => options?.verticalMetrics?.(line, size) ?? { ascent: size * 0.86, descent: size * 0.25 });
 		const padding = size * 0.02;
 		const baselineOffsets: number[] = [];

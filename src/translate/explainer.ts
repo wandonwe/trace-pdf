@@ -12,29 +12,25 @@
 import type { ProviderSettings } from '../types/models.js';
 import { EngineError } from '../types/models.js';
 import type { TranslationProvider } from './providers/types.js';
+import { allSectionLabels, targetLanguage } from './targetLanguages.js';
 
 export const MAX_EXPLAIN_CHARS = 2000;
 
-export function explanationLanguageName(targetLanguage: string): string {
-	switch (targetLanguage) {
-		case 'en':
-			return 'English';
-		case 'zh-TW':
-			return '繁體中文';
-		default:
-			return '简体中文';
-	}
+export function explanationLanguageName(code: string): string {
+	return languageOf(code).own;
 }
 
+const languageOf = (code: string) => targetLanguage(code) ?? targetLanguage('zh-CN')!;
+
 export function buildExplainPrompt(options: { text: string; targetLanguage: string; documentTitle?: string; context?: string }): string {
-	const lang = explanationLanguageName(options.targetLanguage);
+	const { own: lang, labels } = languageOf(options.targetLanguage);
 	const lines: string[] = [
 		`You are an expert academic reading tutor. Explain the following passage from a scholarly paper in ${lang}. Structure your answer in plain text (no markdown headers) with these labeled sections:`,
 		'',
-		`1. 整体翻译 — a faithful ${lang} translation of the passage.`,
-		'2. 关键术语 — key technical terms with their field-specific meaning; keep the original term, then explain it.',
-		'3. 句法结构 — a brief analysis of the sentence structure (main clause, subordinate clauses, referents of pronouns) that helps a non-native reader parse it.',
-		'4. 缩写与符号 — expand any abbreviations, acronyms, statistical notations (e.g. HR, CI, P values); skip this section if none.',
+		`1. ${labels.translation} — a faithful ${lang} translation of the passage.`,
+		`2. ${labels.terms} — key technical terms with their field-specific meaning; keep the original term, then explain it.`,
+		`3. ${labels.syntax} — a brief analysis of the sentence structure (main clause, subordinate clauses, referents of pronouns) that helps a non-native reader parse it.`,
+		`4. ${labels.abbreviations} — expand any abbreviations, acronyms, statistical notations (e.g. HR, CI, P values); skip this section if none.`,
 		'',
 		'Rules: do not invent facts beyond the passage; keep numbers, units and citations unchanged; be concise and educational.'
 	];
@@ -85,20 +81,8 @@ export interface ExplanationSection {
 	text: string;
 }
 
-const SECTION_LABELS = [
-	'整体翻译',
-	'關鍵術語',
-	'关键术语',
-	'句法结构',
-	'句法結構',
-	'缩写与符号',
-	'縮寫與符號',
-	'Full translation',
-	'Key terms',
-	'Syntax',
-	'Sentence structure',
-	'Abbreviations'
-];
+/** Longer ones first: one label may begin with another. */
+const SECTION_LABELS = [...new Set([...allSectionLabels(), 'Syntax', 'Abbreviations'])].sort((a, b) => b.length - a.length);
 
 /**
  * Split the LLM's labeled-section answer into (label, text) pairs for the

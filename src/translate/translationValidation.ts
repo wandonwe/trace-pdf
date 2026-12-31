@@ -12,6 +12,7 @@ import { technicalUnitIssue, protectTechnicalUnits } from './technicalUnits.js';
 import { referenceAlignmentIssue } from './referenceAlignment.js';
 import { stripProtectable } from './formulaGuard.js';
 import { SURNAME_PARTICLES, YEAR } from '../structure/referenceDetect.js';
+import { baseLanguage, targetLanguage } from './targetLanguages.js';
 import { foreignProse, hasCopiedClause, isNameList, looksCutOff, looksOverfull } from './fidelity.js';
 
 /**
@@ -39,11 +40,13 @@ export function looksTranslated(source: string, translated: string, targetLang: 
 	// was stored joined to the block's next sentence ("（无） 同一扫描重复评分两次…").
 	// Reject it wherever it comes from — fresh, page cache, segment store.
 	if (STAND_IN_LEAD.test(t) && !STAND_IN_LEAD.test(source.trim())) return false;
-	if (!/^zh/i.test(targetLang)) {
+	const script = targetLanguage(targetLang)?.script;
+	if (!script) {
 		// 5.2 (审核 C-P2-2): a Chinese source is translated to English by default.
 		// A model that sends the Chinese back unchanged used to pass and be cached.
-		return !untranslatedCjk(source, t);
+		return !untranslatedCjk(source, t) && !(latinTarget(targetLang) && englishEcho(source, t));
 	}
+	if (inOtherCjk(source, t, targetLang, opts?.isReference)) return false;
 	// A provider that preserves paragraph boundaries can be validated locally:
 	// an unchanged byline must not dominate the language score of translated prose.
 	const sourceParts = source.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -85,7 +88,7 @@ export function looksTranslated(source: string, translated: string, targetLang: 
 	// words — fails the whole-entry ratio although every copied part is copied
 	// BY RULE. Judge the part that was not copied: it must be Chinese and cover
 	// the source words that are not in the translation.
-	if (opts?.isReference && looksLikeReferenceEntryOrHead(source) && referenceTitleTranslated(source, t)) {
+	if (opts?.isReference && looksLikeReferenceEntryOrHead(source) && referenceTitleTranslated(source, t, script)) {
 		return true;
 	}
 	// PROSE-ONLY scoring (审核项: 统计密集行被误拒): citations, p-values, CIs and
@@ -125,12 +128,12 @@ export function looksTranslated(source: string, translated: string, targetLang: 
 	// 因此换一把小样本安全的尺子;正文段落一律走下面原来的比率阈值,验收
 	// 强度一个字都没动。
 	if (proseSource.length <= SHORT_SOURCE_PROSE_CHARS) {
-		return shortSourceTranslated(proseSource, proseT) && !hasCopiedClause(source, t);
+		return shortSourceTranslated(proseSource, proseT, script) && !hasCopiedClause(source, t);
 	}
 	// A PROSE source must come back predominantly Chinese. This rejects not
 	// only echoed English (ratio 0) but a HALF-translated / mixed response,
 	// which the old "contains any CJK" test accepted.
-	if (targetLanguageRatio(proseT) < MIN_TARGET_RATIO) {
+	if (targetLanguageRatio(proseT, script) < MIN_TARGET_RATIO) {
 		return false;
 	}
 	// The ratio passes on a LONG paragraph whose tail is still a copied English
@@ -157,6 +160,32 @@ export function untranslatedCjk(source: string, translated: string): boolean {
 	const cjk = (translated.match(CJK) ?? []).length;
 	const latin = (translated.match(/[A-Za-z]/g) ?? []).length;
 	return cjk > 0 && cjk >= latin;
+}
+
+const ENGLISH_WORDS = /\b(?:the|of|and|with|was|were|is|are|that|this|from|for|by|which|had|have|been)\b/gi;
+/** Languages with Latin letters that are checked for having got English back; English itself is not. */
+const latinTarget = (code: string): boolean => ['de', 'fr'].includes(baseLanguage(code));
+
+/**
+ * An English passage handed back for German or French. Only prose that is English beyond doubt counts: a heading
+ * ("Introduction", "Discussion"), names, references and a paper that is in the target language already may stay.
+ */
+function englishEcho(source: string, translated: string): boolean {
+	const prose = stripProtectable(source);
+	if ((prose.match(ENGLISH_WORDS) ?? []).length < 2 || (prose.match(/[A-Za-z]{2,}/g) ?? []).length < PROSE_WORD_GATE) return false;
+	if (isNameList(prose) || looksLikePersonNames(prose) || looksLikeReferenceBlock(source)) return false;
+	return isEcho(source, translated) || (stripProtectable(translated).match(ENGLISH_WORDS) ?? []).length >= 0.6 * prose.match(ENGLISH_WORDS)!.length;
+}
+
+/** Han characters that may stand together in Japanese or Korean without anything of the language's own. */
+const HAN_ONLY = 12;
+
+/** Asked for Japanese or Korean, answered in Chinese (or with a Chinese source again). */
+function inOtherCjk(source: string, translated: string, targetLang: string, isReference = false): boolean {
+	const own = { ja: /[\u3041-\u30ff]/g, ko: /[\uac00-\ud7a3]/g }[baseLanguage(targetLang)];
+	if (!own || (isReference && isEcho(source, translated))) return false;
+	const han = (translated.match(CJK) ?? []).length;
+	return han >= HAN_ONLY && (translated.match(own) ?? []).length * 8 < han;
 }
 
 /**
@@ -197,7 +226,7 @@ export function hasEnglishResidue(text: string): boolean {
 		// (ROI, CT, PCD-CT) 本就同时出现在残留英文与合格译文里,不是"已翻译"
 		// 的证据 —— 既不计数也不重置。含 CJK 的 token 仍然重置: 中文字符才是
 		// 真正的翻译证据,否则整段中文里零星散布的 6 个英文虚词会被误连成跑。
-		else if (!/[㐀-鿿]/.test(tok) && (w === '' || /^[A-Za-z]$/.test(w) || /^[A-Z]{2,}(?:-[A-Z0-9]+)*$/.test(w))) {
+		else if (!/[㐀-鿿\u3041-\u30ff\uac00-\ud7a3]/.test(tok) && (w === '' || /^[A-Za-z]$/.test(w) || /^[A-Z]{2,}(?:-[A-Z0-9]+)*$/.test(w))) {
 			// neutral: keep the run
 		}
 		else {
@@ -330,7 +359,7 @@ function looksLikeReferenceEntryOrHead(source: string): boolean {
  * ≥ 0.8 hanzi per source word missing from the translation, and next to no
  * Latin left over. A title echoed in English leaves nothing Chinese → false.
  */
-export function referenceTitleTranslated(source: string, translated: string): boolean {
+export function referenceTitleTranslated(source: string, translated: string, script = CJK_RE): boolean {
 	const norm = (x: string): string => x.replace(/\s+/g, ' ');
 	const src = norm(source);
 	let rest = norm(translated);
@@ -344,7 +373,7 @@ export function referenceTitleTranslated(source: string, translated: string): bo
 	for (const run of runs.sort((a, b) => b.length - a.length)) {
 		if (!prose(run) && compact.includes(run.replace(/\s+/g, ''))) rest = rest.split(run).join(' ');
 	}
-	const cjk = (rest.match(CJK_RE) ?? []).length;
+	const cjk = (rest.match(script) ?? []).length;
 	const latinLeft = (rest.match(/[A-Za-z]/g) ?? []).length;
 	const kept = new Set((translated.match(/[A-Za-z]{2,}/g) ?? []).map(w => w.toLowerCase()));
 	const missing = (source.match(/[A-Za-z]{2,}/g) ?? []).filter(w => !kept.has(w.toLowerCase())).length;
@@ -561,11 +590,11 @@ export function untranslatedLatinWords(text: string): number {
  * 而言这只可能把「拒」变成「收」,不可能反过来 —— 不存在新的误收路径。
  * 纯回声依然被拒: 回声里的普通词原封不动地留着,中文字数为 0,比率就是 0。
  */
-function shortSourceTranslated(proseSource: string, proseTranslation: string): boolean {
+function shortSourceTranslated(proseSource: string, proseTranslation: string, script: RegExp): boolean {
 	if (untranslatedLatinWords(proseSource) === 0) {
 		return true;
 	}
-	const cjk = (proseTranslation.match(CJK_RE) ?? []).length;
+	const cjk = (proseTranslation.match(script) ?? []).length;
 	const residual = untranslatedLatinWords(proseTranslation);
 	const denom = cjk + residual;
 	if (denom === 0) {
@@ -580,8 +609,8 @@ function shortSourceTranslated(proseSource: string, proseTranslation: string): b
  * embedded acronyms like PCCT/MRI are normal); a half-translated or mixed
  * response scores low; pure echoed English scores 0.
  */
-function targetLanguageRatio(text: string): number {
-	const cjk = (text.match(CJK_RE) ?? []).length;
+function targetLanguageRatio(text: string, script: RegExp): number {
+	const cjk = (text.match(script) ?? []).length;
 	const latinWords = (text.match(/[A-Za-z]{2,}/g) ?? []).length;
 	const denom = cjk + latinWords;
 	return denom === 0 ? 0 : cjk / denom;

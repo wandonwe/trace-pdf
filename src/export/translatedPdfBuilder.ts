@@ -99,7 +99,11 @@ function isReplaceable(block: SourceBlock, translation: string | undefined): boo
 	// 标题可译 (2.3.4, 第四批 item6 · LO-5): 此前导出一律跳过 heading/title,
 	// 交付 PDF 节标题全英文、与阅读器不一致。现在放行 —— LO-1 的「放不下保留
 	// 原文」兜底让超长标题译文绝不会截断,封面大字标题放不下就原样保留。
-	if (block.type !== 'paragraph' && block.type !== 'caption' && block.type !== 'list' && block.type !== 'heading' && block.type !== 'title') {
+	// 'table' is a table's caption; its cells are paragraphs.
+	if (
+		block.type !== 'paragraph' && block.type !== 'caption' && block.type !== 'table' && block.type !== 'list' && block.type !== 'heading' &&
+		block.type !== 'title'
+	) {
 		return false;
 	}
 	// Cached translations of blocks the metadata filter has since learned to
@@ -309,8 +313,14 @@ export async function buildTranslatedPdf(sourceBytes: Uint8Array, pages: Map<num
 			}
 			steps.push({ w: boxWidth + Math.max(0, grow.right), h: boxHeight + Math.max(0, grow.down), shrink: true });
 			let layout: ReturnType<typeof layoutBlock> | null = null;
-			for (const step of steps) {
-				const attempt = layoutBlock(text, step.w, step.h, sourceSize, measure, { verticalMetrics, ...(step.shrink ? {} : { minSize: sourceSize }) });
+			// A mark hung beyond the right edge can leave the paragraph's own region, or touch what stands beside it: the same
+			// step is then tried with every mark inside. Room there was; the whole paragraph used to stay in the original.
+			for (const [step, hang] of steps.flatMap(s => [[s, true], [s, false]] as const)) {
+				const attempt = layoutBlock(text, step.w, step.h, sourceSize, measure, {
+					verticalMetrics,
+					hang,
+					...(step.shrink ? {} : { minSize: sourceSize })
+				});
 				const clearOfSource = !attempt.overflow && attempt.lines.every((line, index) => {
 					const baseline = union[3] - attempt.baselineOffsets[index]!;
 					const ink = verticalMetrics(line, attempt.fontSize);

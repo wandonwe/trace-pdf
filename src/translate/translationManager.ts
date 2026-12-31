@@ -23,6 +23,7 @@ import { EngineError } from '../types/models.js';
 import * as logger from '../host/logger.js';
 import { needsOwnRequest } from './markers.js';
 import { PlaceholderRegistry } from './placeholderRegistry.js';
+import { targetLanguage } from './targetLanguages.js';
 import { looksTranslated, looksContextBleed, hasEnglishResidue, looksLikeReferenceEntry } from './translationValidation.js';
 /**
  * 5.0: 按响应更新页状态上的临时(分栏降级)标记: 响应里标了的加入,同一段拿到
@@ -281,7 +282,8 @@ export const MAX_RENDER_RETRIES = 2;
  * Returns undefined when no sane estimate exists — the request simply omits it.
  */
 export function initialCharBudget(block: SourceBlock, targetLang: string): number | undefined {
-	if (!/^zh/i.test(targetLang)) {
+	const language = targetLanguage(targetLang);
+	if (!language?.script) {
 		return undefined;
 	}
 	if (block.type !== 'paragraph' && block.type !== 'list') {
@@ -302,7 +304,7 @@ export function initialCharBudget(block: SourceBlock, targetLang: string): numbe
 	if (cols <= 0) {
 		return undefined;
 	}
-	const budget = Math.floor(cols * 0.9);
+	const budget = Math.floor(cols * 0.9 * language.perEm);
 	// A budget tighter than ~24 chars on real prose is noise, not guidance —
 	// and would push the model into dropping facts. Skip it.
 	return budget >= 24 ? budget : undefined;
@@ -2500,8 +2502,8 @@ export class TranslationManager {
 		translateFn: (req: TranslationRequest, sig: AbortSignal) => Promise<TranslationResponse>,
 		canSpend?: () => boolean
 	): Promise<void> {
-		if (!/^zh/i.test(target)) {
-			return; // the detector is English-into-Chinese specific
+		if (!targetLanguage(target)?.script) {
+			return; // English left in a text of Latin letters cannot be told apart by its script
 		}
 		const suspects = blocks // 5.0: 已按「保持原文」接受的参考文献条目不再当残留重译。
 			.filter(b => !(b.isReference && looksLikeReferenceEntry(b.sourceText))).filter(b => hasEnglishResidue(state.translations.get(b.id) ?? '')).slice(
