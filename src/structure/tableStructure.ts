@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { indexesAreNoTables } from './indexTables.js';
 import { preserveCollapsedPlotPanels } from './compositePlotGuard.js';
 import { preserveFormulaTables } from './formulaTables.js';
 import { auditTableModel, tableCellBounds } from './tableModel.js';
@@ -712,7 +713,9 @@ export function structureTableCells(...args: Parameters<typeof structureTableCel
 	const result = structureTableCellsUnchecked(...args);
 	const issues = [...auditTableOwnership(args[0], result), ...auditTableModel(result.filter(b => tableCellBounds(b)))];
 	return preserveFormulaTables(
-		preserveCollapsedPlotPanels(issues.length ? args[0].map(b => ({ ...b, tableStructureIssue: issues.slice(0, 8).join(';') })) : result)
+		preserveCollapsedPlotPanels(
+			issues.length ? args[0].map(b => ({ ...b, tableStructureIssue: issues.slice(0, 8).join(';') })) : indexesAreNoTables(result)
+		)
 	);
 }
 
