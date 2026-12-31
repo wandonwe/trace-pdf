@@ -16,10 +16,6 @@ import { allSectionLabels, targetLanguage } from './targetLanguages.js';
 
 export const MAX_EXPLAIN_CHARS = 2000;
 
-export function explanationLanguageName(code: string): string {
-	return languageOf(code).own;
-}
-
 const languageOf = (code: string) => targetLanguage(code) ?? targetLanguage('zh-CN')!;
 
 export function buildExplainPrompt(options: { text: string; targetLanguage: string; documentTitle?: string; context?: string }): string {

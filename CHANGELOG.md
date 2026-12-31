@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Code that nothing used was taken out; what comes out for a page is the same. Gone from modules that are not on the stable
+  list: the older flow layout in `typeset/pageLayout` (`resolveColumnFlow`, `laneOf`, `translatedFontSize` and their like),
+  `mapFetchFailure`, `isMarginSidebar`, `explanationLanguageName`, `PageRun.protectedFor`, `ProviderKind`,
+  `RequestScheduler.pendingCount`, `chunkByModules`.
+
 ## 2.0.0 — 2026-12-31
 
 Pages are divided anew, sentences are followed further, and papers are translated into six languages. Against 1.0.0 on 140

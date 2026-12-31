@@ -85,10 +85,6 @@ export class RequestScheduler {
 		return Math.max(0, Math.min(n, this.options.maxConcurrent - 1));
 	}
 
-	get pendingCount(): number {
-		return this.queue.length;
-	}
-
 	get activeCount(): number {
 		return this.active.size;
 	}
