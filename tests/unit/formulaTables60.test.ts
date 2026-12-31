@@ -143,3 +143,32 @@ test('through the regions of the page, equations set free join no paragraph', as
 		EQUATIONS.flat().join('').replace(/\s/g, '')
 	);
 });
+
+test('an equation with its number at the end of the row is no table, though text runs round it; a spread is none (3244 p12, 3200 p580)', () => {
+	const at = (i: number, row: number, col: number, text: string): SourceBlock =>
+		cell(
+			'e',
+			i,
+			text,
+			{
+				tableRow: row,
+				tableCol: col,
+				tableSource: 'inferred',
+				fontSize: 10,
+				boundingBox: { x: 50 + col * 60, y: 100 + row * 14, width: 50, height: 10 }
+			} as unknown as Partial<SourceBlock>
+		);
+	const round = [
+		at(0, 0, 0, 'where the pressure is given'),
+		at(1, 1, 0, 'H(X) = ∑ p(x)'),
+		at(2, 1, 2, '(5.10)'),
+		at(3, 2, 0, '= K(x)'),
+		at(4, 3, 0, 'and the comparison showed'),
+		at(5, 3, 1, '→ W'),
+		at(6, 4, 0, 'of the second method')
+	];
+	assert.ok(preserveFormulaTables(round).every(b => b.tableId === undefined));
+	assert.equal(preserveFormulaTables(round).find(b => b.id === 'e-c0')!.translationMode, undefined, 'its text is translated');
+	const data = [at(0, 0, 0, 'Mean age'), at(1, 0, 1, '65.2'), at(2, 0, 2, '(12.3)'), at(3, 1, 0, 'P value'), at(4, 1, 1, 'P = 0.01'), at(5, 1, 2, '(11.1)')];
+	assert.equal(preserveFormulaTables(data), data);
+});

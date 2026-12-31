@@ -417,13 +417,62 @@ function overPage<T extends Candidate>(before: readonly T[], after: readonly T[]
 	return leftOpen(a) && beginsSmall(b) && !linked.some(l => l[0] === i) && !taken.some(l => l[1] === j) && crossPageLink(a, b) ? [a, b] : undefined;
 }
 
+/** A break the words alone do not settle: a fragment left open, and what may go on with it. */
+export interface Seam {
+	from: SourceBlock;
+	to: SourceBlock[];
+}
+const SEAM_TAIL = 160, SEAM_HEAD = 120, SEAM_OPTIONS = 3;
+export const seamTail = (b: SourceBlock): string => clean(b.sourceText).slice(-SEAM_TAIL);
+export const seamHead = (b: SourceBlock): string => clean(b.sourceText).slice(0, SEAM_HEAD);
+/** A verdict is about two texts, wherever they stand: it is the same from either page. */
+export const seamKey = (from: SourceBlock, to: SourceBlock): string => `${seamTail(from)}\u0000${seamHead(to)}`;
+/** True: the one goes on with the other. False: it does not. Not there: the rules decide. */
+export type SeamVerdicts = ReadonlyMap<string, boolean>;
+
+/** The pages around `blocks` as candidates, in order: the one before, its own, the one after. */
+function pagesAround(blocks: SourceBlock[], neighbors: { previous?: SourceBlock[]; next?: SourceBlock[] }): Candidate[][] {
+	const current = candidates(blocks), page = current[0]?.block.pageIndex ?? -9;
+	return [
+		candidates(neighbors.previous ?? []).filter(c => c.block.pageIndex === page - 1),
+		current,
+		candidates(neighbors.next ?? []).filter(c => c.block.pageIndex === page + 1)
+	];
+}
+
+/** What may go on with an open end: the heads of the next column, or of the next page. */
+function mayFollow(a: Candidate, i: number, group: readonly Candidate[], after: readonly Candidate[]): Candidate[] {
+	const fits = (b: Candidate): boolean => referenceLink(a.block, b.block) && comparable(a.block, b.block);
+	const here = group.slice(i + 1).filter(b =>
+		typeof a.block.column === 'number' && b.block.column === a.block.column + 1 && !sectionBetween(a, b) && fits(b)
+	);
+	if (here.length) return here.slice(0, SEAM_OPTIONS);
+	return boundaryHasSection(a, 'after') ? [] : after.filter(b => !boundaryHasSection(b, 'before') && fits(b)).slice(0, SEAM_OPTIONS);
+}
+
+/** Every break on these pages that a sentence may go over: what the rules link, and open ends at the foot of a column. */
+export function openSeams(blocks: SourceBlock[], neighbors: { previous?: SourceBlock[]; next?: SourceBlock[] } = {}): Seam[] {
+	const seams: Seam[] = [], groups = pagesAround(blocks, neighbors);
+	groups.forEach((group, g) => {
+		const after = groups[g + 1] ?? [], links = new Map(pageLinks(group)), over = after.length ? overPage(group, after) : undefined;
+		group.forEach((a, i) => {
+			const linked = links.has(i) ? group[links.get(i)!] : over?.[0] === a ? over[1] : undefined;
+			if (!linked && !(leftOpen(a) && columnEnd(a))) return;
+			const options = [...new Set([...(linked ? [linked] : []), ...mayFollow(a, i, group, after)])].slice(0, SEAM_OPTIONS);
+			if (options.length) seams.push({ from: a.block, to: options.map(o => o.block) });
+		});
+	});
+	return seams;
+}
+
 /**
  * Neighbours are source-only and must belong to the immediately adjacent
  * pages. Contexts are returned only for the supplied current-page blocks.
  */
 export function buildContinuityContexts(
 	blocks: SourceBlock[],
-	neighbors: { previous?: SourceBlock[]; next?: SourceBlock[] } = {}
+	neighbors: { previous?: SourceBlock[]; next?: SourceBlock[] } = {},
+	verdicts?: SeamVerdicts
 ): Map<string, ContinuationContext> {
 	const current = candidates(blocks);
 	const result = new Map<string, ContinuationContext>();
@@ -446,6 +495,7 @@ export function buildContinuityContexts(
 			link[1].previous = link[0];
 		}
 	}
+	if (verdicts?.size) applyVerdicts(groups, openSeams(blocks, neighbors), verdicts);
 	const ids = new Map<string, number>();
 	for (const node of groups[1]!) ids.set(node.block.id, (ids.get(node.block.id) ?? 0) + 1);
 	for (const node of groups[1]!) {
@@ -454,6 +504,23 @@ export function buildContinuityContexts(
 		if (before || after) result.set(node.block.id, { before, after });
 	}
 	return result;
+}
+
+function applyVerdicts(groups: readonly Node[][], seams: readonly Seam[], verdicts: SeamVerdicts): void {
+	const nodes = new Map(groups.flat().map(n => [n.block, n]));
+	for (const { from } of seams) {
+		const a = nodes.get(from);
+		if (a?.next && verdicts.get(seamKey(from, a.next.block)) === false) {
+			delete a.next.previous;
+			delete a.next;
+		}
+	}
+	for (const { from, to } of seams) {
+		const a = nodes.get(from), b = nodes.get(to.find(o => verdicts.get(seamKey(from, o)) === true)!);
+		if (!a || !b || a.next || b.previous) continue;
+		a.next = b;
+		b.previous = a;
+	}
 }
 
 /** Empty explicit contexts also version the identity after a neighbour failure. */
