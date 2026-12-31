@@ -70,7 +70,7 @@ const GOES_ON = /^[=≤≥≠≈≡∈⇒→](?!.*\p{Ll}{5})/u;
 /** How far a table's caption may stand from it, in type sizes: a line of units or a note may be between them. */
 const CAPTION_REACH = 8;
 
-function withoutTable(b: SourceBlock): SourceBlock {
+export function withoutTable(b: SourceBlock): SourceBlock {
 	const out = { ...b };
 	for (const key of Object.keys(out) as (keyof SourceBlock)[]) if (/^table[A-Z]/.test(key)) delete out[key];
 	if (out.sourceRegion?.kind === 'table-cell') delete out.sourceRegion;

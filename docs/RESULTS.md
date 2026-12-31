@@ -1,5 +1,42 @@
 # Measured results
 
+## Plots are no tables
+
+One change, scored before and after on the same machine, papers and extracted runs. 2026-12-31.
+
+| | dev before | dev after | totals only before | totals only after |
+| --- | --- | --- | --- | --- |
+| Table precision | 70.8 | **85.0** | 65.7 | **75.9** |
+| Table recall | 89.5 | 89.5 | 84.6 | 84.6 |
+| Table F1 | 79.1 | **87.2** | 73.9 | **80.0** |
+| Type macro-F1 | 68.0 | 71.4 | 70.4 | 72.5 |
+| Block F1 | 94.2 | 94.2 | 94.3 | 94.3 |
+| Links between fragments F1 | 86.9 | 86.9 | 78.9 | 78.9 |
+| Reading order τ | 0.883 | 0.883 | 0.851 | 0.851 |
+
+The intervals by document are wide (table F1 on the totals-only pages: 56–88 before, 66–90 after): few papers hold most of
+the false tables. The totals-only pages were scored three times in this work: an earlier version, the state before, this
+state. No rule was changed after a look at them.
+
+Of 1,176 open pages the text or its treatment changed on 7. Each was looked at, and each is a plot; no real table was lost.
+Speed is unchanged (median of pages with 200–499 runs 20.1–20.2 ms before, 20.0–20.3 after).
+
+With the optional `vector-figures` as well: type macro-F1 72.5 (71.4 without this change), tables as above.
+
+**Against a vision model.** Tables of the 140 dev pages, matched where the runs inside overlap by half. The detector is
+the one that comes with rapid-layout 1.2.1 (`layout_cdla`, 7 MB, about 0.15 s a page), run locally.
+
+| | recall | precision | F1 |
+| --- | --- | --- | --- |
+| Rules before | 90.0 | 75.0 | 81.8 |
+| **Rules now** | 90.0 | 90.0 | **90.0** |
+| Detector | 72.5 | 72.5 | 72.5 |
+| Only what both find | 72.5 | 96.7 | 82.9 |
+| What either finds | 90.0 | 73.5 | 80.9 |
+
+The rules were made on these pages and the detector was not, which favours the rules; and it is a small model trained on
+other papers. It says that this detector adds nothing here, not that none would.
+
 ## Unreleased, against 1.0.0
 
 Same machine, papers and extracted runs. 2026-12-30.
@@ -45,7 +82,8 @@ Same page, other size or other order of input (698 pages, papers of up to 100 pa
 Speed, 311 pages, three alternating runs: median 13.8 ms against 13.1 of 1.0.0 before the last round, which changed it by
 less than the runs differ among themselves.
 
-Known, and left: equations without a number and axes of plots are still taken for tables, and of a ragged table some columns
+Known, and left: equations without a number are still taken for tables, and plots whose upright axis has fewer than four
+numbers, and of a ragged table some columns
 may be left as text (2721 p19); labels inside figures are not told from
 text; in lists of terms and in cells the type of a block is often wrong. In the dev annotations, 2609 p8 marks a table
 among references and 3276 p3, 3285 p3 hold an order that looks like a slip; they were not changed.

@@ -18,6 +18,7 @@ import { labelFloatNotes } from './floatNotes.js';
 import { orderByFlow } from './pageFlow.js';
 import { orderBlocksForReading } from './readingOrder.js';
 import { formulaBlock, numberedEquations } from './displayFormula.js';
+import { plotsAreNoTables } from './plotTables.js';
 import { buildBlocksFromSpans, type SpanItem } from './spanBlockBuilder.js';
 import { structureTableCells } from './tableStructure.js';
 import type { BorderGrid } from '../pdf/tableBorders.js';
@@ -146,7 +147,9 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 		droppedChars: droppedChars(page.items, drops)
 	});
 	const mode = context.refine ?? 'off';
-	if (mode === 'off') return { ...built, blocks: labelFloatNotes(orderByFlow(built.blocks), context.bodyFontSize), confidence, drops };
+	// A plot taken for a table is read in one piece like one, and only then stops being one.
+	const finish = (blocks: SourceBlock[]) => plotsAreNoTables(labelFloatNotes(orderByFlow(blocks), context.bodyFontSize), page.items);
+	if (mode === 'off') return { ...built, blocks: finish(built.blocks), confidence, drops };
 	const refined = runRefiners(
 		{
 			pageIndex: context.pageIndex,
@@ -174,7 +177,7 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 	// region keep it; only the new ones are assigned, by the same rule.
 	const changed = refined.blocks !== built.blocks && refined.blocks.some(b => !b.sourceRegion);
 	const blocks = changed ? assignPageRegions(refined.blocks, page.pageHeight) : refined.blocks;
-	return { ...built, blocks: labelFloatNotes(orderByFlow(blocks), context.bodyFontSize), confidence, drops, refine: refined.diagnostics };
+	return { ...built, blocks: finish(blocks), confidence, drops, refine: refined.diagnostics };
 }
 
 interface Layout {
