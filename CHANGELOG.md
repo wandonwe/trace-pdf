@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 — 2027-01-01
+
+Tables and figures as 2.0.0 left them on a real device: 12 pages translated in Zotero. 2.0.0 itself was not released:
+whoever comes from 1.0.0 finds the larger changes under 2.0.0 in CHANGELOG.md.
+
+**Pages that are divided differently are translated again** the next time they are opened: 6 of 1,176 pages of the open
+papers against 2.0.0. No identity string changed, and no member of a stable module was taken away.
 
 - Closely set tables keep their rows: a heading back at the margin no longer joins the indented label above it, and the
   last rows of a table belong to it though they hold no numbers ("NA | NA | NA").

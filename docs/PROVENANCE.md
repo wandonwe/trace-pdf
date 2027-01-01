@@ -226,5 +226,5 @@ Written in this repository for it, no counterpart in PaperMirror: `structure/pag
 | `typeset/unplacedTranslations.ts` | `ui/unplacedTranslations.ts` | 8539060 2026-09-16 |
 
 Not from PaperMirror: `text/characters.ts`, `translate/markers.ts`, `translate/fidelity.ts`, `structure/lineCues.ts`, `structure/scaleAxes.ts`,
-`structure/plotTables.ts`, `structure/indexTables.ts`, `pdf/symbolRuns.ts`, `translate/seamJudge.ts`, `typeset/growth.ts`.
+`structure/plotTables.ts`, `structure/plotLabels.ts`, `structure/indexTables.ts`, `pdf/symbolRuns.ts`, `translate/seamJudge.ts`, `typeset/growth.ts`.
 Rewritten for this repository: `host/platform.ts`, `host/prefs.ts`, `host/messages.ts`.
