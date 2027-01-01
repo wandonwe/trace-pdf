@@ -39,79 +39,10 @@ export function chunkBlocks(blocks: SourceBlock[], budget: number = DEFAULT_CHUN
 }
 
 /**
- * Module-aware chunking (spec: "模块可以整体理解和翻译").
- *
- * Packs whole semantic modules into requests so a heading and its paragraphs
- * reach the model TOGETHER (the model sees the section context), while still
- * returning one translation per block id — nothing is merged. Rules:
- *   - a module that fits the budget is never split; several small modules may
- *     share one request (extra context is only ever helpful);
- *   - a single module larger than the budget is split across requests but its
- *     blocks stay in reading order and contiguous;
- *   - the per-request block ceiling still applies.
- * Output shape is identical to chunkBlocks(): SourceBlock[][] in reading order.
- */
-export function chunkByModules(blocks: SourceBlock[], modules: LayoutModule[], budget: number = DEFAULT_CHUNK_BUDGET): SourceBlock[][] {
-	if (!modules.length) {
-		return chunkBlocks(blocks, budget);
-	}
-	const byId = new Map(blocks.map(b => [b.id, b]));
-	const chunks: SourceBlock[][] = [];
-	let current: SourceBlock[] = [];
-	let size = 0;
-	const flush = (): void => {
-		if (current.length) {
-			chunks.push(current);
-			current = [];
-			size = 0;
-		}
-	};
-	for (const mod of modules) {
-		const members = mod.memberIds.map(id => byId.get(id)).filter((b): b is SourceBlock => !!b);
-		if (!members.length) {
-			continue;
-		}
-		const modSize = members.reduce((n, b) => n + b.sourceText.length, 0);
-		if (modSize <= budget && members.length <= MAX_BLOCKS_PER_REQUEST) {
-			// Keep the module whole; start a fresh request if it would overflow.
-			if (current.length && (size + modSize > budget || current.length + members.length > MAX_BLOCKS_PER_REQUEST)) {
-				flush();
-			}
-			current.push(...members);
-			size += modSize;
-		}
-		else {
-			// Oversized module: must be split. Flush first so it starts clean,
-			// then pack its blocks in order.
-			flush();
-			for (const b of members) {
-				const bs = b.sourceText.length;
-				if (current.length && (size + bs > budget || current.length >= MAX_BLOCKS_PER_REQUEST)) {
-					flush();
-				}
-				current.push(b);
-				size += bs;
-			}
-		}
-	}
-	flush();
-
-	// Any block not covered by a module (shouldn't happen — every block is
-	// assigned) is swept up so nothing is silently dropped.
-	const covered = new Set(chunks.flat().map(b => b.id));
-	const leftovers = blocks.filter(b => !covered.has(b.id));
-	if (leftovers.length) {
-		chunks.push(...chunkBlocks(leftovers, budget));
-	}
-	return chunks;
-}
-
-/**
  * Soft-boundary translation planner (spec: modules become CONTEXT tags, the
  * character budget is the real request boundary).
  *
- * Difference from chunkByModules: a semantic module is a *preferred* break, not
- * a hard one. We pack blocks greedily to a high fill; a module boundary only
+ * A semantic module is a *preferred* break, not a hard one. We pack blocks greedily to a high fill; a module boundary only
  * ends a chunk when the chunk is already at/above the target fill, so a page
  * with many short subheadings no longer explodes into 4–8 half-empty requests.
  * When a heading-anchored module DOES get split across chunks, the continuation

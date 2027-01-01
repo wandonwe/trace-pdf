@@ -450,7 +450,7 @@ export interface Summary {
 }
 
 export function summarize(scores: readonly PageScore[], links: LinkScore = { tp: 0, fp: 0, fn: 0 }): Summary {
-	const sum = <T>(pick: (s: PageScore) => number) => scores.reduce((n, s) => n + pick(s), 0);
+	const sum = (pick: (s: PageScore) => number) => scores.reduce((n, s) => n + pick(s), 0);
 	const gold = sum(s => s.blocks.gold), pred = sum(s => s.blocks.pred), matched = sum(s => s.blocks.matched);
 	const conc = sum(s => s.order.concordant), disc = sum(s => s.order.discordant);
 	const confusion: Record<string, Record<string, number>> = {};

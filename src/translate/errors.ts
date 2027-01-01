@@ -102,21 +102,3 @@ export function classifyRejectedParam(snippet: string): RejectedParam {
 	}
 	return 'other';
 }
-
-export function mapFetchFailure(e: unknown): EngineError {
-	if (e instanceof EngineError) {
-		return e;
-	}
-	const message = e instanceof Error ? e.message : String(e);
-	const name = e instanceof Error ? e.name : '';
-	if (name === 'AbortError' || /abort/i.test(message)) {
-		return new EngineError('CANCELLED', 'Translation was cancelled.', { retryable: false });
-	}
-	if (/timeout|timed out/i.test(message)) {
-		return new EngineError('TIMEOUT', 'The translation request timed out.', { retryable: true });
-	}
-	if (/network|fetch|dns|connect|refused|NS_ERROR/i.test(message + name)) {
-		return new EngineError('NETWORK', `Network error: ${message}`, { retryable: true });
-	}
-	return new EngineError('UNKNOWN', message, { retryable: false });
-}

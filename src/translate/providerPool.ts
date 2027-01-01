@@ -262,8 +262,6 @@ function providerType(cap: ProviderCapability): 'free' | 'paid-mt' | 'local' | '
 	return 'unknown';
 }
 
-export type ProviderKind = 'free' | 'paid-mt' | 'local' | 'llm' | 'unknown';
-
 /**
  * The custom-mode range for a provider: the min/max a user may set, whether the
  * field is LOCKED (free engines are fixed at 1), and the default value for a

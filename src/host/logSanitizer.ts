@@ -103,7 +103,7 @@ export function sanitize(input: unknown): string {
 		text = text.split(secret).join(REDACTED);
 	}
 	for (const pattern of SECRET_PATTERNS) {
-		text = text.replace(pattern, (match, ...groups) => {
+		text = text.replace(pattern, (_match, ...groups) => {
 			// Keep a recognizable prefix (header name) when captured
 			const prefix = typeof groups[0] === 'string' && /[:=]/.test(groups[0]) ? groups[0] : '';
 			return prefix + REDACTED;

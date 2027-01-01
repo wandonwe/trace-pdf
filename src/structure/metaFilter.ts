@@ -314,40 +314,6 @@ export function endsMidSentence(text: string): boolean {
 	return TRAILING_FUNCTION_WORDS.has(word.toLowerCase());
 }
 
-/**
- * Narrow outer-margin sidebar column — the PLOS/Frontiers front-matter strip
- * (citation, editor, dates, copyright, funding). Real reading columns are far
- * wider: a two-column page's columns run ~0.44 of the page width, a
- * three-column page's ~0.28.
- */
-export function isMarginSidebar(rect: Rect, pageWidth: number, type?: { fontSize?: number; bodySize?: number }): boolean {
-	const width = rect[2] - rect[0];
-	const height = rect[3] - rect[1];
-	if (width <= 0 || pageWidth <= 0) {
-		return false;
-	}
-	// 正文尺寸的窄栏是正文,不是页边栏 (1.1.9, Horst 2024 第 5/11 页实证):
-	// 期刊正文在整版图旁边会挤成一条 <24% 页宽的窄栏 (第 11 页左栏 96pt),尺寸
-	// 与真页边栏 (narrow + tall + outer) 完全重合,于是整列正文被当页边引用/
-	// 编辑栏静默丢弃 —— 只有被词距意外撕成单行的碎片 (高度 < 30pt) 侥幸活下来,
-	// 就是用户看到的那一小撮孤立中文。真页边栏一定比正文排得小 (期刊页边 7pt
-	// vs 正文 10pt),所以字号 ≥ 正文字号 × 0.9 的块直接排除在页边栏判定之外。
-	// 这不放松任何一条文本规则 (RE_META_LABEL / 作者名单 / 版权 等照旧生效)。
-	const fs = type?.fontSize ?? 0;
-	const bs = type?.bodySize ?? 0;
-	if (fs > 0 && bs > 0 && fs >= bs * 0.9) {
-		return false;
-	}
-	const narrow = width < pageWidth * 0.24;
-	// A sidebar entry is a stack of wrapped lines; a single short body line
-	// that happens to sit at the left margin is not (label-style one-liners
-	// like "Published: …" are caught by the text rules instead).
-	const tall = height >= 30;
-	const outerLeft = rect[2] < pageWidth * 0.34;
-	const outerRight = rect[0] > pageWidth * 0.66;
-	return narrow && tall && (outerLeft || outerRight);
-}
-
 export type ContentDecision = 'translate' | 'preserve' | 'skip';
 /**
  * 保留原因 —— 每一个不翻译的块都必须带一个,"无提示缺失"是被禁止的 (2.12.13)。

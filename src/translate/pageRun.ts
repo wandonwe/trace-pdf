@@ -102,10 +102,6 @@ export class PageRun {
 		return this.state.pageIndex;
 	}
 
-	protectedFor(id: string): ProtectedBlock {
-		return this.protectedBlocks.find(p => p.block.id === id)!;
-	}
-
 	/** A request given up on. A bad answer is not a reason of its own: the page's checks say what was wrong with it. */
 	noteFailure(error: EngineError, othersToTry: boolean): void {
 		if (['CANCELLED', 'BAD_RESPONSE', 'UNKNOWN'].includes(error.code)) return;

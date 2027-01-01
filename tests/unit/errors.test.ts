@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerSecret } from '../../src/host/logSanitizer.js';
-import { mapHTTPError, mapFetchFailure } from '../../src/translate/errors.js';
+import { mapHTTPError } from '../../src/translate/errors.js';
 import { EngineError } from '../../src/types/models.js';
 
 test('401/403 -> INVALID_API_KEY, not retryable', () => {
@@ -27,22 +27,6 @@ test('402 -> QUOTA_EXCEEDED', () => {
 test('5xx -> NETWORK and retryable', () => {
 	assert.equal(mapHTTPError(503).code, 'NETWORK');
 	assert.equal(mapHTTPError(503).retryable, true);
-});
-
-test('abort -> CANCELLED', () => {
-	const e = mapFetchFailure(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }));
-	assert.equal(e.code, 'CANCELLED');
-});
-
-test('timeout -> TIMEOUT retryable', () => {
-	const e = mapFetchFailure(new Error('request timed out'));
-	assert.equal(e.code, 'TIMEOUT');
-	assert.equal(e.retryable, true);
-});
-
-test('passes through existing EngineError', () => {
-	const original = new EngineError('QUOTA_EXCEEDED', 'x');
-	assert.equal(mapFetchFailure(original), original);
 });
 
 // ---- HTTP transport selection & privacy -------------------------------------
