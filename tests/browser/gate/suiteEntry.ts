@@ -1,4 +1,5 @@
 import { checkFigureCaptionMask } from '../figureCaptionMask';
+import { checkPlotLabels } from '../plotLabels';
 import { checkShadedPanel } from '../shadedPanel';
 import { checkSharedSourceLine } from '../sharedSourceLine';
 import { checkTurnedCells } from '../turnedCells';
@@ -10,5 +11,6 @@ void runSuite([
 	['figureCaptionMask', checkFigureCaptionMask],
 	['turnedCells', checkTurnedCells],
 	['shadedPanel', checkShadedPanel],
-	['wrapFlow', checkWrapFlow]
+	['wrapFlow', checkWrapFlow],
+	['plotLabels', checkPlotLabels]
 ]);

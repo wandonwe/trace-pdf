@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Closely set tables keep their rows: a heading back at the margin no longer joins the indented label above it, and the
+  last rows of a table belong to it though they hold no numbers ("NA | NA | NA").
+- The words round a plot are labels of their own: names of groups, the name of the axis and the next panel's title no
+  longer read as one paragraph, and the numbers of the axis stay as printed.
+- A label of a figure may widen over blank paper at its own size before it is made smaller or stays in the original.
+- The head of a column has the paper under it again when a tall cell of another column begins beside it.
 - Code that nothing used was taken out; what comes out for a page is the same. Gone from modules that are not on the stable
   list: the older flow layout in `typeset/pageLayout` (`resolveColumnFlow`, `laneOf`, `translatedFontSize` and their like),
   `mapFetchFailure`, `isMarginSidebar`, `explanationLanguageName`, `PageRun.protectedFor`, `ProviderKind`,
