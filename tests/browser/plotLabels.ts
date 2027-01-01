@@ -25,7 +25,7 @@ export function checkPlotLabels(gallery?: HTMLElement): void {
 		ctx.fillStyle = 'black';
 		for (const l of labels) {
 			// The frame of the panel under the label.
-			ctx.fillRect((l.x - 20) * scale, (l.y + l.h + l.size * 0.62) * scale, 90 * scale, Math.max(1, 0.8 * scale));
+			ctx.fillRect((l.x - 20) * scale, (l.y + l.h + l.size * (l.id === 'free' ? 0.15 : 0.62)) * scale, 90 * scale, Math.max(1, 0.8 * scale));
 			// Without a clean margin of half its size a label is not touched at all.
 			if (l.id === 'barred') { for (const x of [l.x - 6, l.x + l.w + 5.5]) ctx.fillRect(x * scale, (l.y - 10) * scale, Math.max(1, scale), 30 * scale); }
 		}

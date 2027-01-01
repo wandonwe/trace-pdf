@@ -35,7 +35,10 @@ function standsAtPlot(run: AxisRun, axes: readonly ScaleAxis[]): boolean {
 	const size = run.rect[3] - run.rect[1], y = mid(run.rect, 1);
 	return axes.some(a => {
 		const em = a.ticks[0]!.rect[3] - a.ticks[0]!.rect[1], height = a.rect[3] - a.rect[1];
-		return a.upright && Math.abs(size - em) <= em * 0.1
+		if (Math.abs(size - em) > em * 0.1) return false;
+		// The name of an axis that runs along the page stands under its numbers, or in line with them.
+		if (!a.upright) return mid(run.rect, 0) >= a.rect[0] && mid(run.rect, 0) <= a.rect[2] && y < a.rect[3] && y >= a.rect[1] - em * OVER;
+		return true
 			&& run.rect[0] >= a.rect[0] - em && run.rect[2] <= a.rect[2] + height * ROW_REACH
 			&& (y <= a.rect[1] + em * 0.3 && y >= a.rect[1] - em * UNDER || y >= a.rect[3] - em * 0.3 && y <= a.rect[3] + em * OVER);
 	});
