@@ -1,5 +1,31 @@
 # Measured results
 
+## 2.1.0
+
+2027-01-01, same machine, papers and extracted runs. 6 of 1,176 open pages changed: a table and an index whose lines had run
+together, four pages with plots.
+
+| | dev 2.0.0 | dev 2.1.0 | totals only 2.0.0 | totals only 2.1.0 |
+| --- | --- | --- | --- | --- |
+| Block F1 | 94.2 | 94.2 | 94.3 | 94.3 |
+| Exact blocks | 90.0 | 90.3 | 87.1 | 87.1 |
+| Boundary F1 | 94.8 | 94.9 | 95.2 | 95.2 |
+| Type macro-F1 | 74.9 | 74.6 | 72.5 | 73.2 |
+| Links between fragments F1 | 86.5 | 86.5 | 78.5 | 77.9 |
+| Table recall / precision | 89.5 / 89.5 | 89.5 / 89.5 | 84.6 / 75.9 | 84.6 / 75.9 |
+
+Two figures are lower. Type on the dev pages: one page (3244 p7) was annotated before labels of figures were a type of their
+own and calls the words of its plots `table`; 72 of its 87 blocks match now, 67 before. Links on the totals-only pages: about one
+link, not looked into, as these pages are never opened.
+
+**On a device** (Zotero 11.0 on macOS, 12 pages of 7 papers, translated by the reader's own services):
+
+| | add-on 5.7.1 | with 2.0.0 | with 2.1.0 |
+| --- | --- | --- | --- |
+| Blocks with a translation | 357 | 281 | 302 |
+| Left in the original for want of room | 10 | 19 | 7 |
+| Blocks with clipped ink | 0 | 1 | 0 |
+
 ## 2.0.0
 
 2026-12-31, same machine, papers and extracted runs. Intervals by document are wide; see the sections below.
