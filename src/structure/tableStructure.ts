@@ -449,6 +449,7 @@ export function buildTextTableModel(
 	})();
 	byCol.forEach((colMembers, col) => {
 		const sorted = [...colMembers].sort((x, y) => x.box.top - y.box.top);
+		const margin = col === 0 ? labelMargin(colMembers, em) : undefined;
 		let cur: CellMember[] = [];
 		let bottom = -Infinity;
 		const flush = (): void => {
@@ -458,7 +459,7 @@ export function buildTextTableModel(
 			}
 		};
 		for (const m of sorted) {
-			if (cur.length && m.box.top - bottom > tightSplit) {
+			if (cur.length && (m.box.top - bottom > tightSplit || returnsToMargin(m, cur[0]!, margin, em))) {
 				flush();
 			}
 			cur.push(m);
@@ -577,6 +578,21 @@ export function buildTextTableModel(
 }
 
 /**
+ * The margin of a column of labels: the left edge that several of its lines share. A label further in that wraps goes on
+ * at its own indent or further in still, never back at the margin: a line there is the next heading ("Aortic CT
+ * angiography" under "Adjusted scan delay (bolus tracking … | … after start of injection)", 3145 p22), however tight the
+ * lines are set. In a centred column the edges of the lines are all different and there is no margin.
+ */
+function labelMargin(members: readonly CellMember[], em: number): number | undefined {
+	if (members.length < 4) return undefined;
+	const edge = Math.min(...members.map(m => m.box.left));
+	return members.filter(m => m.box.left - edge <= em * 0.15).length >= 3 ? edge : undefined;
+}
+
+const returnsToMargin = (line: CellMember, label: CellMember, margin: number | undefined, em: number): boolean =>
+	margin !== undefined && line.box.left - margin <= em * 0.15 && label.box.left - margin >= em * 0.6;
+
+/**
  * 折行续行并回上一行 (2.7.8, 外部审核 第三批·5, radiology2023-p11 Table 4 实证):
  * 三列长文格在同一视觉行一起折行时,三个折行的行首顶对齐又都贴列带左沿,
  * 与 alignedStarts 的"行首硬几何"无法区分,"Gold / nanoparticles"、
@@ -610,6 +626,7 @@ function mergeContinuationRows(drafts: { members: CellMember[]; straddles: boole
 		}
 		return (gaps.length ? Math.min(...gaps) : 0) + em * 0.25;
 	})();
+	const margin = labelMargin(drafts.filter(d => d.col === 0).flatMap(d => d.members), em);
 	let removed = 0;
 	for (let row = 1; row < rowCount; row++) {
 		const cur = drafts.filter(d => d.row === row);
@@ -656,7 +673,8 @@ function mergeContinuationRows(drafts: { members: CellMember[]; straddles: boole
 			const wrappedLabel = !!prev && (firstText(prev).length >= 40 || /\b(?:and|or|of|for|with|in|the)\s*$/i.test(firstText(prev)))
 				&& Math.max(...prev.members.map(m => m.box.left + m.box.width)) >=
 					Math.max(...drafts.filter(x => x.col === d.col).flatMap(x => x.members.map(m => m.box.left + m.box.width))) - em * 2;
-			return !d.straddles && !!prev
+			const first = (x: Draft): CellMember => x.members.reduce((a, m) => (m.box.top < a.box.top ? m : a));
+			return !d.straddles && !!prev && !(d.col === 0 && returnsToMargin(first(d), first(prev), margin, em))
 				&& (CONTINUATION_START.test(firstText(d)) || (fewerColumns && gap <= tightLimit && (!categoryCandidate || wrappedLabel)))
 				&& gap <= em * 0.8;
 		});
@@ -1189,7 +1207,10 @@ export function inferredCellBox(cell: TableCell, model: TableModel, em: number):
 	const rightCandidates = model.cells.filter(c => c !== cell && c.col > cell.col && c.box.top < b.top + b.height && c.box.top + c.box.height > b.top).map(c =>
 		c.box.left - gap
 	);
-	const nextRow = model.cells.filter(c => c.row > cell.row).map(c => c.box.top - gap);
+	// A tall cell of a later row may begin beside this one, in another column: it takes nothing from the paper under it.
+	const nextRow = model.cells.filter(c =>
+		c.row > cell.row && (c.box.top >= b.top + b.height || c.box.left < b.left + b.width && c.box.left + c.box.width > b.left)
+	).map(c => c.box.top - gap);
 	const right = Math.max(b.left + b.width, Math.min(model.region.left + model.region.width, ...rightCandidates));
 	const bottom = Math.max(b.top + b.height, Math.min(model.region.top + model.region.height, ...nextRow));
 	return { ...b, width: right - b.left, height: bottom - b.top };

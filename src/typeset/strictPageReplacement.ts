@@ -1326,6 +1326,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 		if (isTableCellBlock(block)) {
 			node.setAttribute('data-pm-cell', 'true');
 		}
+		if (imageTextBoxes.has(block.id) && block.figureLabel) node.setAttribute('data-pm-label', 'true');
 		node.setAttribute('data-pm-page', String(block.pageIndex));
 		// TRACE B2: a cell of a table printed sideways. The box stays the page's own
 		// (tall and narrow); the text runs along it, the way the source does, so the
@@ -1871,6 +1872,34 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 		return false;
 	};
 
+	/**
+	 * A label of a figure has its own few letters as its box, and its translation is often wider: "Tropics", "热带地区"
+	 * (3244 p7). It may widen at its own size over blank paper, evenly where it can, as most stand in the middle of
+	 * something; a name beside an axis only away from it. The ink is looked for a little further out than the text goes.
+	 */
+	const widenLabel = (item: StrictItem): boolean => {
+		if (!item.node.hasAttribute('data-pm-label') || item.flowBoxes || item.node.hasAttribute('data-pm-text-turn')) return false;
+		const original = { ...item.box }, apart = item.fontPx * 0.35;
+		const place = (box: PixelBox): void => {
+			item.box = box;
+			item.node.style.left = `${box.left}px`;
+			item.node.style.width = `${box.width}px`;
+		};
+		for (const em of [0.5, 1, 2, 3, 4, 5]) {
+			const add = item.fontPx * em;
+			for (const share of [0.5, 0, 1]) {
+				const box = { ...original, left: original.left - add * share, width: original.width + add };
+				if (box.left < 0 || box.left + box.width > canvas.width / BITMAP_SCALE) continue;
+				place({ ...box, left: box.left - apart, width: box.width + apart * 2 });
+				if (violatesGeometry(item) || expansionHitsInk(item)) continue;
+				place(box);
+				if (ladderFits(item)) return true;
+			}
+		}
+		place(original);
+		return false;
+	};
+
 	(page as HTMLElement & { pmExpandFit?: (ids: string[]) => string[] }).pmExpandFit = (ids: string[]): string[] => {
 		const still: string[] = [];
 		for (const id of ids) {
@@ -1878,7 +1907,7 @@ export function buildStrictPage(doc: Document, input: StrictPageInput): StrictPa
 			if (!item || item.committed || item.abandoned) {
 				continue;
 			}
-			if (widenHeading(item)) {
+			if (widenHeading(item) || widenLabel(item)) {
 				commit(item);
 				continue;
 			}

@@ -18,6 +18,7 @@ import { labelFloatNotes } from './floatNotes.js';
 import { orderByFlow } from './pageFlow.js';
 import { orderBlocksForReading } from './readingOrder.js';
 import { formulaBlock, numberedEquations } from './displayFormula.js';
+import { plotLabels } from './plotLabels.js';
 import { plotsAreNoTables } from './plotTables.js';
 import { buildBlocksFromSpans, type SpanItem } from './spanBlockBuilder.js';
 import { structureTableCells } from './tableStructure.js';
@@ -149,7 +150,7 @@ export function structureSpanPage(page: SpanPage, context: PageContext): PageStr
 	});
 	const mode = context.refine ?? 'off';
 	// A plot taken for a table is read in one piece like one, and only then stops being one.
-	const finish = (blocks: SourceBlock[]) => plotsAreNoTables(labelFloatNotes(orderByFlow(blocks), context.bodyFontSize), page.items);
+	const finish = (blocks: SourceBlock[]) => plotLabels(plotsAreNoTables(labelFloatNotes(orderByFlow(blocks), context.bodyFontSize), page.items), page.items);
 	if (mode === 'off') return { ...built, blocks: finish(built.blocks), confidence, drops };
 	const refined = runRefiners(
 		{

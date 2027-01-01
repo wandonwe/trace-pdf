@@ -350,6 +350,28 @@ function containedRatio(box: GuardItem['box'], region: TableRegion): number {
 }
 
 /**
+ * The rows under a region that go on with its grid though they hold no numbers ("NA | NA | NA", "T + 10 seconds" three
+ * times, 3145 p22): right under it, every piece within its width, at least three of them beginning where three of its
+ * columns begin. A wrapped cell has one piece, text under a table does not begin at its columns.
+ */
+function rowsOnGridBelow(region: TableRegion, items: readonly GuardItem[], em: number): GuardItem[] {
+	const right = region.left + region.width, out: GuardItem[] = [];
+	const inside = items.filter(i => containedRatio(i.box, region) >= 0.6);
+	const starts = inside.map(i => i.box.left).filter((x, _, all) => all.filter(o => Math.abs(o - x) <= em * 0.2).length >= 3);
+	let foot = region.top + region.height;
+	for (;;) {
+		const next = items.filter(i => i.box.top >= foot - em * 0.3 && !out.includes(i) && !inside.includes(i));
+		const top = Math.min(...next.map(i => i.box.top));
+		if (!(top - foot <= em * 0.8)) return out;
+		const row = next.filter(i => i.box.top - top <= em * 0.3);
+		const columns = new Set(row.map(i => starts.find(x => Math.abs(x - i.box.left) <= em * 0.2)).filter(x => x !== undefined));
+		if (columns.size < 3 || row.some(i => i.box.left < region.left - em * 0.5 || i.box.left + i.box.width > right + em * 0.5)) return out;
+		out.push(...row);
+		foot = Math.max(...row.map(i => i.box.top + i.box.height));
+	}
+}
+
+/**
  * Detect table regions and the blocks to exclude from translation.
  *
  * `emPx` is the body size in page pixels — it scales the clustering gaps.
@@ -555,6 +577,11 @@ export function detectTableRegions(
 		// iterate (bounded).
 		for (let pass = 0; pass < 4; pass++) {
 			let grew = false;
+			for (const item of rowsOnGridBelow(region, items.filter(i => i.type !== 'table' && !isTableCaptionAnchor(i.text.trim(), i.type)), em)) {
+				excluded.add(item.id);
+				region = grow(region, item.box);
+				grew = true;
+			}
 			for (const item of items) {
 				if (excluded.has(item.id) || item.type === 'table') {
 					continue;
