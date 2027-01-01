@@ -18,7 +18,7 @@ Two figures are lower. Type on the dev pages: one page (3244 p7) was annotated b
 own and calls the words of its plots `table`; 72 of its 87 blocks match now, 67 before. Links on the totals-only pages: about one
 link, not looked into, as these pages are never opened.
 
-**On a device** (Zotero 10 on macOS, 12 pages of 7 papers, translated by the reader's own services):
+**On a device** (Zotero 11.0 on macOS, 12 pages of 7 papers, translated by the reader's own services):
 
 | | add-on 5.7.1 | with 2.0.0 | with 2.1.0 |
 | --- | --- | --- | --- |
